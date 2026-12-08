@@ -220,6 +220,7 @@ button svg, label svg{width:20px;height:20px;fill:#fff}
 .live-captions-settings .setting-row input[type="range"]{
     flex:1;
     min-width:0;
+    accent-color:rgb(116,192,252);
 }
 .live-captions-settings .setting-row input[type="number"]{
     flex:none;
@@ -515,7 +516,7 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
 #fs-settings .setting-row label{flex-shrink:0;color:#ccc}
 #fs-settings .setting-row input[type=range]{flex:1;min-width:0;accent-color:rgb(116,192,252)}
 #fs-settings .setting-row .val{font-size:11px;color:#aaa;min-width:34px;text-align:right}
-#fs-settings .lc-toggle-btn{min-width:56px;padding:5px 14px;font-size:11px;border-radius:11px}
+#fs-settings .lc-toggle-btn{min-width:48px;padding:4px 10px;font-size:10px;border-radius:9px}
 .om-recent-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .om-recent-item svg{stroke:#9ab}
 
