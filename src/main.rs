@@ -871,9 +871,9 @@ function setMute(m){isMuted=m;if(m){prevVol=+vol.value||prevVol;applyVolume(0);d
 document.getElementById("volbtn").onclick=e=>{e.stopPropagation();setMute(!isMuted);}
 
 let isFs=false;
-function setFs(on){isFs=on;fsbtn.innerHTML=on?FS_EXIT:FS;fsbtn.classList.toggle("active",on);document.body.classList.toggle("fs",on);}
+function setFs(on){isFs=on;fsbtn.innerHTML=on?FS_EXIT:FS;document.body.classList.toggle("fs",on);}
 fsbtn.onclick=e=>{e.stopPropagation();if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage("fullscreen");setFs(!isFs);};
-document.addEventListener("fullscreenchange",()=>{fsbtn.innerHTML=document.fullscreenElement?FS_EXIT:FS;fsbtn.classList.toggle("active",!!document.fullscreenElement);});
+document.addEventListener("fullscreenchange",()=>{fsbtn.innerHTML=document.fullscreenElement?FS_EXIT:FS;});
 
 // ===== Custom titlebar window controls =====
 function postMsg(o){if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage(typeof o==="string"?o:JSON.stringify(o));}
