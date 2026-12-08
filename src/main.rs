@@ -448,6 +448,16 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
 .donate-upi-id{font-family:ui-monospace,Consolas,monospace;font-size:13.5px;color:#fff;background:#1b1b1b;border:1px dashed #444;padding:6px 14px;border-radius:6px;cursor:pointer;letter-spacing:.3px;display:flex;align-items:center;gap:6px;transition:background 0.15s}
 .donate-upi-id:hover{background:#333;border-color:#666}
 .donate-hint{font-size:11px;color:#888}
+#about-us-link{font-size:11px;color:#8ab4d8;cursor:pointer;padding:2px 5px;border-radius:4px;user-select:none;letter-spacing:.3px}
+#about-us-link:hover{background:rgba(116,192,252,.18);color:rgb(116,192,252);text-decoration:underline}
+.about-card{width:360px;max-height:80vh;align-items:stretch;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#555 transparent}
+.about-body{font-size:12.5px;color:#ccc;line-height:1.5;display:flex;flex-direction:column;gap:8px}
+.about-body p{margin:0}
+.about-body ul{margin:0;padding-left:18px}
+.about-body li{margin:2px 0}
+.about-body b{color:#eee}
+.about-sign{color:rgb(116,192,252);font-weight:600}
+.about-links{font-size:11.5px;color:#8ab4d8;word-break:break-all}
 
 /* Update popup */
 .upd-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:57;display:none}
@@ -554,7 +564,7 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
         <svg class="settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/><circle cx="12" cy="12" r="3"/></svg>
       </div>
       <div id="settingsmenu">
-        <div id="ver-row"><span id="ver-text">PVP+</span><button class="upd-icon" id="ver-upd" title="Update available" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="m8 12 4 4 4-4"/></svg></button><button class="donate-icon" id="ver-donate" title="Donate (UPI)"><svg viewBox="0 0 576 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M163.9 136.9c-29.4-29.8-29.4-78.2 0-108s77-29.8 106.4 0l17.7 18 17.7-18c29.4-29.8 77-29.8 106.4 0s29.4 78.2 0 108L310.5 240.1c-6.2 6.3-14.3 9.4-22.5 9.4s-16.3-3.1-22.5-9.4L163.9 136.9zM568.2 336.3c13.1 17.8 9.3 42.8-8.5 55.9L433.1 485.5c-23.4 17.2-51.6 26.5-80.7 26.5L192 512 32 512c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l36.8 0 44.9-36c22.7-18.2 50.9-28 80-28l78.3 0 16 0 64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-64 0-16 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l120.6 0 119.7-88.2c17.8-13.1 42.8-9.3 55.9 8.5zM193.6 384c0 0 0 0 0 0l-.9 0c.3 0 .6 0 .9 0z"/></svg></button></div>
+        <div id="ver-row"><span id="ver-text">PVP+</span><button class="upd-icon" id="ver-upd" title="Update available" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="m8 12 4 4 4-4"/></svg></button><span id="about-us-link" role="link" tabindex="0" title="About PVP">About us</span><button class="donate-icon" id="ver-donate" title="Donate (UPI)"><svg viewBox="0 0 576 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M163.9 136.9c-29.4-29.8-29.4-78.2 0-108s77-29.8 106.4 0l17.7 18 17.7-18c29.4-29.8 77-29.8 106.4 0s29.4 78.2 0 108L310.5 240.1c-6.2 6.3-14.3 9.4-22.5 9.4s-16.3-3.1-22.5-9.4L163.9 136.9zM568.2 336.3c13.1 17.8 9.3 42.8-8.5 55.9L433.1 485.5c-23.4 17.2-51.6 26.5-80.7 26.5L192 512 32 512c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l36.8 0 44.9-36c22.7-18.2 50.9-28 80-28l78.3 0 16 0 64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-64 0-16 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l120.6 0 119.7-88.2c17.8-13.1 42.8-9.3 55.9 8.5zM193.6 384c0 0 0 0 0 0l-.9 0c.3 0 .6 0 .9 0z"/></svg></button></div>
         <div id="about-row">Lightweight Rust video player &middot; ~3.8 MB &middot; MIT License</div>
         <div class="settings-section">
           <h4>Playback Speed</h4>
@@ -677,6 +687,28 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
     <img class="donate-qr" id="donate-qr" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFoCAYAAAB65WHVAAAAAklEQVR4AewaftIAAAotSURBVO3BUQ7jWJIEQY+E7n/l2PocoBd8QJPDSancLP0DSdI6gyRppUGStNIgSVppkCStNEiSVhokSSsNkqSVBknSSoMkaaVBkrTSIElaaZAkrTRIklYaJEkrDZKklQZJ0kqDJGmlQZK00iBJWmmQJK00SJJWGiRJKw2SpJUGSdJKgyRppUGStNIgSVppkCStNEiSVhokSSsNkqSVBknSSoMkaaVBkrTSIEla6cMySfjbtGWLJJy05Q1J+DVteUISrrTlCUn427Rli0GStNIgSVppkCStNEiSVhokSSsNkqSVBknSSh++TFu+SRLekgT9U1tOknClLU9IwklbTtqyRVu+SRK+xSBJWmmQJK00SJJWGiRJKw2SpJUGSdJKgyRppUGStNKHH5SEt7TlDUk4actdSXhLErZoy11J0D8l4S1t+SWDJGmlQZK00iBJWmmQJK00SJJWGiRJKw2SpJUGSdJKH/QzkvBN2vJL2vKEJLyhLdptkCStNEiSVhokSSsNkqSVBknSSoMkaaVBkrTSIEla6YP0H9pykoSTtpwk4Q1tOUnClbacJOGkLW9oi77fIElaaZAkrTRIklYaJEkrDZKklQZJ0kqDJGmlQZK00ocf1BZ9v7b8miSctOWXtEX/ziBJWmmQJK00SJJWGiRJKw2SpJUGSdJKgyRppQ9fJgn6/7XlShJ+TRJO2rJFW06ScNKWK0k4acsTkqD/jkGStNIgSVppkCStNEiSVhokSSsNkqSVBknSSoMkaaUPy7RF/04S3tCWJ7Rli7a8IQknbTlJwhvaov+dQZK00iBJWmmQJK00SJJWGiRJKw2SpJUGSdJKgyRppfQPFknClbacJOGbtOUJSfglbTlJwhPaciUJT2jLSRJO2vKGJHyTtvySQZK00iBJWmmQJK00SJJWGiRJKw2SpJUGSdJKgyRppQ9/qbY8IQlX2nKShJO2/Jq23NWWkyR8k7acJOGutjyhLW9IwhOScKUtWwySpJUGSdJKgyRppUGStNIgSVppkCStNEiSVkr/YJEkbNGWu5Jw0pYnJOGutjwhCW9oy0kSTtryhiSctOUNSThpy0kSrrTlCUl4Qlu+xSBJWmmQJK00SJJWGiRJKw2SpJUGSdJKgyRppUGStNKHv1RbTpJwV1tOkrBFEk7a8oS23JWEk7acJOFKW96ShJO2XEnCN0nCE9rySwZJ0kqDJGmlQZK00iBJWmmQJK00SJJWGiRJKw2SpJU+fJm2PCEJb0jCSVuekIQrbTlJwhPacpKEK215S1vuSsJJW06ScFdbtkjCSVv0T4MkaaVBkrTSIElaaZAkrTRIklYaJEkrDZKklQZJ0kofvkwSntCWkySctOUNSThpy5UknLTlCUk4acuVJJy05SQJJ225koSTtjyhLSdJuNKWkyS8oS1PSMIb2rLFIElaaZAkrTRIklYaJEkrDZKklQZJ0kqDJGmlQZK0UvoHiyRhi7bclYS3tOWuJJy05QlJeENbTpJwpS0nSThpy0kSTtryS5LwlrZ8i0GStNIgSVppkCStNEiSVhokSSsNkqSVBknSSh+WacuVJDyhLU9IwpW2nCThpC0nSbjSlpO2PCEJJ225koSTtnyTJLwhCU9oi/53BknSSoMkaaVBkrTSIElaaZAkrTRIklYaJEkrDZKklT58mbacJOEkCW9IwklbntCWu5LwliS8IQknbXlDW06S8EuScNKWJyThlwySpJUGSdJKgyRppUGStNIgSVppkCStNEiSVhokSSulf/BjkrBFW56QhJO2vCEJT2jLXUk4actJEn5JW06S8IS2bJGEu9qyxSBJWmmQJK00SJJWGiRJKw2SpJUGSdJKgyRppUGStNKHZZJwpS1PaMsTknAlCU9oy0kS7mrLSVvekISTtpwk4a62PCEJJ225KwknbXlDEjZpy7cYJEkrDZKklQZJ0kqDJGmlQZK00iBJWmmQJK30YZm2vCEJJ225qy0nSXhDW06S8GvacpKELZJw0pY3JOGkLXe15SQJf5tBkrTSIElaaZAkrTRIklYaJEkrDZKklQZJ0kqDJGmlD18mCSdt2SIJJ205ScJJW+5qyxOScNKWK0n4Jkk4actJErZoyxuScNKWkyT8kkGStNIgSVppkCStNEiSVhokSSsNkqSVBknSSoMkaaUPyyThSluekISTttzVlpMknLTlJAlvaMsTknBXEt6QhE2ScKUtJ0l4QluutOUkCW9JwpW2bDFIklYaJEkrDZKklQZJ0kqDJGmlQZK00iBJWmmQJK2U/sEiSbjSlpMknLTlDUk4actJEu5qy0kSntCWkyRcactbknClLSdJeEJbtkjCXW15SxJO2vItBknSSoMkaaVBkrTSIElaaZAkrTRIklYaJEkrDZKklT78oLacJOGkLXe15SQJJ205ScKVJPyaJJy05aQtV5Jw0paTJDwhCW9oy0kSriRhkyRcacsWgyRppUGStNIgSVppkCStNEiSVhokSSsNkqSV0j9YJAlX2nKShJO2PCEJd7XlJAknbbkrCSdt2SIJT2jLFknQP7XlJAknbfkWgyRppUGStNIgSVppkCStNEiSVhokSSsNkqSVBknSSukfaL0k3NWWX5OEJ7TlriQ8oS0nSbirLW9Iwklb3pKEK23ZYpAkrTRIklYaJEkrDZKklQZJ0kqDJGmlQZK00iBJWunDMkn427TlpC0nSbgrCW9py5UknLTlJAn6d5Jw0pYtknDSlm8xSJJWGiRJKw2SpJUGSdJKgyRppUGStNIgSVppkCSt9OHLtOWbJOEJSbgrCSdt2aItJ0l4QhL0T23ZIgl/m0GStNIgSVppkCStNEiSVhokSSsNkqSVBknSSh9+UBLe0pYt2vKGJJy05SQJb2jLXUk4actb2nIlCSdJ+CZtOUnCLxkkSSsNkqSVBknSSoMkaaVBkrTSIElaaZAkrTRIklb6IH2xtjwhCXcl4QltOUnClba8JQlvSMITknClLVsMkqSVBknSSoMkaaVBkrTSIElaaZAkrTRIklYaJEkrfZD+QxKekISTtlxJwkkS3tCWJyThJAlvSMIb2nKShJO2/G0GSdJKgyRppUGStNIgSVppkCStNEiSVhokSSsNkqSVPvygtvyatpwk4a62PCEJb2jLG5LwlrbclYSTtrwhCU9IwklbfskgSVppkCStNEiSVhokSSsNkqSVBknSSoMkaaVBkrTShy+ThL9RErZIwklbTpLwhiTc1Za3JOFv05YnJOGkLd9ikCStNEiSVhokSSsNkqSVBknSSoMkaaVBkrRS+geSpHUGSdJKgyRppUGStNIgSVppkCStNEiSVhokSSsNkqSVBknSSoMkaaVBkrTSIElaaZAkrTRIklYaJEkrDZKklQZJ0kqDJGmlQZK00iBJWmmQJK00SJJWGiRJKw2SpJUGSdJKgyRppUGStNIgSVppkCStNEiSVhokSSsNkqSVBknSSoMkaaX/Ax7l0AIa6govAAAAAElFTkSuQmCC" alt="UPI QR code">
     <button class="donate-upi-id" id="donate-upi-id" title="Copy UPI ID">hoxdo@ptaxis</button>
     <div class="donate-hint">Scan with any UPI app to pay &middot; click ID to copy</div>
+  </div>
+</div>
+<div class="donate-modal" id="about-modal">
+  <div class="donate-card about-card">
+    <button class="donate-close" id="about-close" title="Close">&#10005;</button>
+    <div class="donate-title">About PVP</div>
+    <div class="about-body">
+      <p>I created <b>PVP (Personal Video Player)</b> with one simple idea: integrate subtitles directly into the video player without unnecessary external tools or complicated workflows.</p>
+      <p>Instead of another bloated media player, PVP is lightweight, fast and purpose-driven.</p>
+      <ul>
+        <li><b>Lightweight</b> — ~4 MB</li>
+        <li><b>Rust-powered</b> — fast, efficient, reliable</li>
+        <li><b>Wide format support</b></li>
+        <li><b>Integrated subtitles</b></li>
+        <li><b>Minimal resource usage</b></li>
+        <li><b>No unnecessary features</b></li>
+        <li><b>Always open source</b></li>
+      </ul>
+      <p><b>Support the project ❤️</b><br>If PVP is useful to you, consider a small donation through the donation button in the app. Every contribution helps me maintain and improve it.</p>
+      <p class="about-sign">~ Deepanshu Kashyap</p>
+      <p class="about-links">GitHub: github.com/DeepanshuK2002<br>Project: github.com/DeepanshuK2002/Personal-Video-Player---PVP</p>
+    </div>
   </div>
 </div>
 <div class="resume-toast" id="resume-toast">
@@ -980,6 +1012,11 @@ document.getElementById("ver-donate").onclick=e=>{e.stopPropagation();settingsme
 document.getElementById("tb-donate").onclick=e=>{e.stopPropagation();settingsmenu.classList.remove("show");closeAllMenus();donateModal.classList.add("show");};
 document.getElementById("donate-close").onclick=e=>{e.stopPropagation();closeDonateModal();};
 donateModal.addEventListener("click",e=>{if(e.target===donateModal)closeDonateModal();});
+const aboutModal=document.getElementById("about-modal");
+function closeAboutModal(){aboutModal.classList.remove("show");}
+document.getElementById("about-us-link").onclick=e=>{e.stopPropagation();settingsmenu.classList.remove("show");closeAllMenus();aboutModal.classList.add("show");};
+document.getElementById("about-close").onclick=e=>{e.stopPropagation();closeAboutModal();};
+aboutModal.addEventListener("click",e=>{if(e.target===aboutModal)closeAboutModal();});
 function fallbackCopy(text){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(err){}document.body.removeChild(ta);}
 document.getElementById("donate-upi-id").onclick=e=>{e.stopPropagation();const id="hoxdo@ptaxis";showPlToast("UPI ID copied: "+id);try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(id).catch(()=>fallbackCopy(id));}else{fallbackCopy(id);}}catch(err){fallbackCopy(id);}};
 function positionMenu(m,a){m.hidden=false;const r=a.getBoundingClientRect(),mr=m.getBoundingClientRect();
@@ -1687,7 +1724,7 @@ if(stRememberEl){stRememberEl.onchange=()=>{
   if(on){saveCurStyle();}
   else{try{localStorage.removeItem(styleTarget==='cap'?'pvp-lcstyle':'pvp-substyle');}catch(e){}}
 };}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){setLcLangDd(false);if(resumeToast&&resumeToast.classList.contains('show'))closeResumePrompt();if(styleOpen){closeStylePopup();}else{closeUpdatePopup();closeAllMenus();closeDonateModal();}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){setLcLangDd(false);if(resumeToast&&resumeToast.classList.contains('show'))closeResumePrompt();if(styleOpen){closeStylePopup();}else{closeUpdatePopup();closeAllMenus();closeDonateModal();closeAboutModal();}}});
 applySubStyle();
 applyLcStyle();
 
