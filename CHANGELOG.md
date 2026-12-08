@@ -2,6 +2,27 @@
 
 All notable releases of PVP+. Newest first.
 
+## PVP+ v0.8.5
+
+### Changed
+
+- **No more Visual C++ Redistributable requirement** — the MSVC C runtime is now linked statically. The import table of the built executable contains no `VCRUNTIME140*.dll` and no UCRT entries, only Windows system DLLs. (Verified from the CI-built binary's imports; clean-VM launch testing is still pending.)
+- **Bundled ffmpeg lookup** — the player now checks for `ffmpeg.exe` next to its own executable (or in `ffmpeg\bin\`) before falling back to system installs, so a portable build can carry its own ffmpeg for TS/AVI/WMV and other containers WebView2 can't play.
+
+### Notes
+
+- WebView2 is still used for the UI (built into Windows 11; delivered to Windows 10 by Edge updates).
+- Live Captions still requires Windows 11 22H2 or later.
+- See `docs/RUNTIME_INDEPENDENCE.md` for the full runtime audit and the libmpv-vs-FFmpeg evaluation.
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.5-win-x64.zip` — both in one archive
+
+**Full changelog**: https://github.com/DeepanshuK2002/Personal-Video-Player---PVP/compare/v0.8.4...v0.8.5
+
 ## PVP+ v0.8.4
 
 ### New Features
