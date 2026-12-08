@@ -22,8 +22,13 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
 
-      - name: Build release binaries
-        run: cargo build --release
+      # The installer binary embeds the player exe with include_bytes!, so the
+      # player must be fully linked before the installer crate is compiled.
+      - name: Build player binary
+        run: cargo build --release --bin personal-video-player
+
+      - name: Build installer binary
+        run: cargo build --release --bin installer
 
       - name: Collect artifacts
         shell: pwsh
@@ -31,11 +36,11 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item target\release\personal-video-player.exe dist\
           if (Test-Path target\release\installer.exe) {
-            Copy-Item target\release\installer.exe dist\
+            Copy-Item target\release\installer.exe dist\PVP-Setup.exe
           }
           $ver = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
           "version=$ver" | Out-File -FilePath dist\version.txt -Encoding utf8
-          Compress-Archive -Path dist\* -DestinationPath "personal-video-player-$ver-windows-x64.zip" -Force
+          Compress-Archive -Path dist\* -DestinationPath "PVP-plus-v$ver-win-x64.zip" -Force
           Get-ChildItem dist
 
       - name: Upload build artifact
@@ -51,5 +56,5 @@ jobs:
           generate_release_notes: true
           files: |
             dist/personal-video-player.exe
-            dist/installer.exe
-            personal-video-player-*-windows-x64.zip
+            dist/PVP-Setup.exe
+            PVP-plus-v*-win-x64.zip
