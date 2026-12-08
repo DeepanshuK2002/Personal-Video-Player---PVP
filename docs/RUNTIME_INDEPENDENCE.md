@@ -62,9 +62,12 @@ styling, positioning and error handling are unchanged.
 
 ## Verification status
 
-- Verified in CI: project compiles with static CRT (GitHub Actions on
-  `windows-latest`); the resulting import table is checked for
-  `VCRUNTIME140*` removal.
+- Verified in CI (run 48061327414 on `windows-latest`): the project compiles
+  with the static CRT, and the built executable's import table no longer
+  contains `VCRUNTIME140.dll`, `VCRUNTIME140_1.dll` or any `api-ms-win-crt-*`
+  entry. Remaining imports are Windows system DLLs only (KERNEL32, USER32,
+  ole32, oleaut32, combase, shell32, shlwapi, dwmapi, comctl32, imm32, gdi32,
+  WS2_32, ADVAPI32, bcryptprimitives, ntdll, api-ms-win-core-synch-l1-2-0).
 - NOT yet verified (needs a clean Windows 10/11 x64 VM): launch without the
-  VC++ Redistributable, playback of every supported format, Live Captions,
-  installer/updater, and data migration.
+  VC++ Redistributable, playback of every supported format, bundled ffmpeg
+  conversion, Live Captions, installer/updater, and data migration.
