@@ -301,8 +301,9 @@ button svg, label svg{width:20px;height:20px;fill:#fff}
 #st-done:hover{filter:brightness(1.1)}
 
 /* Custom titlebar */
-#titlebar{position:fixed;top:0;left:0;right:0;height:32px;display:flex;align-items:center;background:#171717;border-bottom:1px solid #0d0d0d;-webkit-app-region:drag;z-index:60;user-select:none}
-body.fs #titlebar{display:none}
+#titlebar{position:fixed;top:0;left:0;right:0;height:32px;display:flex;align-items:center;background:#171717;border-bottom:1px solid #0d0d0d;-webkit-app-region:drag;z-index:60;user-select:none;transition:transform .22s ease,opacity .22s ease}
+body.fs #titlebar{transform:translateY(-100%);opacity:0;pointer-events:none}
+body.fs.topbar-show #titlebar{transform:translateY(0);opacity:1;pointer-events:auto}
 body:not(.fs) #v{top:32px}
 body:not(.fs) .dnd{top:32px}
 #tb-brand{font-size:11px;font-weight:600;letter-spacing:.8px;color:#8ab4d8;padding-left:12px;white-space:nowrap;flex-shrink:0;display:flex;align-items:center;gap:6px}
@@ -627,6 +628,10 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
           <div class="shortcut-row"><span>Maximize window</span><span><kbd>Double-click title</kbd></span></div>
           <div class="shortcut-row"><span>Close menus</span><span><kbd>Esc</kbd></span></div>
         </div>
+        <div class="settings-section">
+          <h4>Fullscreen</h4>
+          <div class="set-row"><span>Show top bar at screen top</span><button id="fs-topbar-toggle" class="lc-toggle-btn" aria-pressed="true">ON</button></div>
+        </div>
       </div>
     </div>
     <button id="play"></button>
@@ -872,8 +877,26 @@ function setMute(m){isMuted=m;if(m){prevVol=+vol.value||prevVol;applyVolume(0);d
 document.getElementById("volbtn").onclick=e=>{e.stopPropagation();setMute(!isMuted);}
 
 let isFs=false;
-function setFs(on){isFs=on;fsbtn.innerHTML=on?FS_EXIT:FS;document.body.classList.toggle("fs",on);}
+function setFs(on){isFs=on;fsbtn.innerHTML=on?FS_EXIT:FS;document.body.classList.toggle("fs",on);if(!on)document.body.classList.remove("topbar-show");}
 fsbtn.onclick=e=>{e.stopPropagation();if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage("fullscreen");setFs(!isFs);};
+// Top bar reveal in fullscreen: slide it down when the cursor reaches the top edge.
+let fsTopbar=LS.get('pvp-fs-topbar','1')!=='0';
+const fsTopbarBtn=document.getElementById('fs-topbar-toggle');
+function syncFsTopbar(){
+  if(!fsTopbarBtn)return;
+  fsTopbarBtn.textContent=fsTopbar?'ON':'OFF';
+  fsTopbarBtn.classList.toggle('on',fsTopbar);
+  fsTopbarBtn.setAttribute('aria-pressed',fsTopbar?'true':'false');
+  if(!fsTopbar)document.body.classList.remove('topbar-show');
+}
+if(fsTopbarBtn){fsTopbarBtn.onclick=e=>{e.stopPropagation();fsTopbar=!fsTopbar;LS.set('pvp-fs-topbar',fsTopbar?'1':'0');syncFsTopbar();};}
+document.addEventListener('mousemove',e=>{
+  if(!isFs||!fsTopbar)return;
+  const shown=document.body.classList.contains('topbar-show');
+  if(e.clientY<=8)document.body.classList.add('topbar-show');
+  else if(shown&&e.clientY>40)document.body.classList.remove('topbar-show');
+});
+syncFsTopbar();
 document.addEventListener("fullscreenchange",()=>{fsbtn.innerHTML=document.fullscreenElement?FS_EXIT:FS;});
 
 // ===== Custom titlebar window controls =====
@@ -2981,7 +3004,11 @@ fn main() {
     let current_video: Arc<Mutex<Option<std::path::PathBuf>>> = Arc::new(Mutex::new(src.as_ref().map(std::path::PathBuf::from)));
     // Serve the selected file over localhost so the media pipeline can play it
     // (file:// and custom schemes are not reliably playable).
-    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    // Prefer a fixed port so the page origin stays the same between launches.
+    // localStorage is scoped per origin, so a random port would forget settings.
+    let listener = std::net::TcpListener::bind("127.0.0.1:47823")
+        .or_else(|_| std::net::TcpListener::bind("127.0.0.1:0"))
+        .unwrap();
     let port = listener.local_addr().unwrap().port();
     let cv = current_video.clone();
     let html_slot: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));

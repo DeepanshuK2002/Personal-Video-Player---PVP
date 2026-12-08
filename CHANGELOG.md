@@ -2,6 +2,28 @@
 
 All notable releases of PVP+. Newest first.
 
+## PVP+ v0.8.4
+
+### New Features
+
+- **Top bar on hover in fullscreen** — in fullscreen the title bar is hidden until you move the cursor to the top edge of the screen, then it slides down; move away and it slides back up. On by default, and you can turn it off in **Settings → Fullscreen**.
+
+### Fixed
+
+- **Settings are remembered again across launches** — the app was served on a random localhost port each run, and browser storage is scoped per origin (port included), so saved playlist, subtitle style, resume positions, speed and volume were written under a different origin every launch. It now uses a stable port (falling back to a random one only if that port is busy).
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.4-win-x64.zip` — both in one archive
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+
+**Full changelog**: https://github.com/DeepanshuK2002/Personal-Video-Player---PVP/compare/v0.8.3...v0.8.4
+
 ## PVP+ v0.8.3
 
 ### Fixed
