@@ -2,6 +2,26 @@
 
 All notable releases of PVP+. Newest first.
 
+## PVP+ v0.8.7
+
+### Changed
+
+- **Fullscreen settings polish** — Brightness, Eye comfort and Show top bar rows now share the same layout and margins, their labels use the same colour as the Live Captions section's Language label, and the Eye comfort / Show top bar toggle buttons match the size of the Live subtitles toggle.
+- **Version display** — the settings header no longer carries a stale hardcoded version placeholder; it always shows the version baked into the running build.
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.7-win-x64.zip` — both in one archive
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+- Live Captions requires Windows 11 22H2 or later.
+
+**Full changelog**: https://github.com/DeepanshuK2002/Personal-Video-Player---PVP/compare/v0.8.6...v0.8.7
+
 ## PVP+ v0.8.6
 
 ### Changed
