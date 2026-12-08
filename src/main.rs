@@ -510,6 +510,11 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
 /* Recent playlist folders listed above "Add video" */
 .om-recent-head{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:#888;padding:7px 10px 3px}
 #om-recent:not([hidden]) + #om-video{border-top:1px solid #333;margin-top:3px}
+/* Fullscreen display controls */
+#fs-settings .setting-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#ddd;padding:3px 0}
+#fs-settings .setting-row label{flex-shrink:0}
+#fs-settings .setting-row input[type=range]{flex:1;min-width:0;accent-color:rgb(116,192,252)}
+#fs-settings .setting-row .val{font-size:11px;color:#aaa;min-width:34px;text-align:right}
 .om-recent-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .om-recent-item svg{stroke:#9ab}
 
@@ -556,6 +561,19 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
             <span id="speed-slider-val">1.0x</span>
           </div>
           <div class="speed-options" id="speedmenu"></div>
+        </div>
+        <div class="settings-section" id="fs-settings">
+          <h4>Fullscreen</h4>
+          <div class="setting-row">
+            <label>Brightness</label>
+            <input type="range" id="fs-brightness" min="20" max="200" step="5" value="100">
+            <span class="val" id="fs-brightness-val">100%</span>
+          </div>
+          <div class="setting-row">
+            <label>Eye comfort</label>
+            <button id="eye-comfort-toggle" class="lc-toggle-btn" aria-pressed="false">OFF</button>
+          </div>
+          <div class="set-row"><span>Show top bar at screen top</span><button id="fs-topbar-toggle" class="lc-toggle-btn" aria-pressed="true">ON</button></div>
         </div>
         <div class="settings-section">
           <h4 class="section-head"><span>Subtitles</span><button class="palette-btn" id="pal-sub-set" title="Subtitle style"><svg viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/></svg></button></h4>
@@ -627,10 +645,6 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
           <div class="shortcut-row"><span>Speed down / up</span><span><kbd>[</kbd> <kbd>]</kbd></span></div>
           <div class="shortcut-row"><span>Maximize window</span><span><kbd>Double-click title</kbd></span></div>
           <div class="shortcut-row"><span>Close menus</span><span><kbd>Esc</kbd></span></div>
-        </div>
-        <div class="settings-section">
-          <h4>Fullscreen</h4>
-          <div class="set-row"><span>Show top bar at screen top</span><button id="fs-topbar-toggle" class="lc-toggle-btn" aria-pressed="true">ON</button></div>
         </div>
       </div>
     </div>
@@ -897,6 +911,26 @@ document.addEventListener('mousemove',e=>{
   else if(shown&&e.clientY>40)document.body.classList.remove('topbar-show');
 });
 syncFsTopbar();
+// Brightness / eye comfort applied to the video surface
+let fsBrightness=parseInt(LS.get('pvp-brightness','100'),10);
+if(!isFinite(fsBrightness))fsBrightness=100;
+let eyeComfort=LS.get('pvp-eye-comfort','0')==='1';
+const fsBrightnessEl=document.getElementById('fs-brightness');
+const fsBrightnessVal=document.getElementById('fs-brightness-val');
+const eyeComfortBtn=document.getElementById('eye-comfort-toggle');
+function applyDisplayFilters(){
+  let f='brightness('+(fsBrightness/100)+')';
+  if(eyeComfort)f+=' sepia(0.4) saturate(1.15)';
+  v.style.filter=f;
+}
+function syncDisplayControls(){
+  if(fsBrightnessEl)fsBrightnessEl.value=fsBrightness;
+  if(fsBrightnessVal)fsBrightnessVal.textContent=fsBrightness+'%';
+  if(eyeComfortBtn){eyeComfortBtn.textContent=eyeComfort?'ON':'OFF';eyeComfortBtn.classList.toggle('on',eyeComfort);eyeComfortBtn.setAttribute('aria-pressed',eyeComfort?'true':'false');}
+}
+if(fsBrightnessEl){fsBrightnessEl.oninput=()=>{fsBrightness=parseInt(fsBrightnessEl.value,10)||100;LS.set('pvp-brightness',fsBrightness);syncDisplayControls();applyDisplayFilters();};}
+if(eyeComfortBtn){eyeComfortBtn.onclick=e=>{e.stopPropagation();eyeComfort=!eyeComfort;LS.set('pvp-eye-comfort',eyeComfort?'1':'0');syncDisplayControls();applyDisplayFilters();};}
+syncDisplayControls();applyDisplayFilters();
 document.addEventListener("fullscreenchange",()=>{fsbtn.innerHTML=document.fullscreenElement?FS_EXIT:FS;});
 
 // ===== Custom titlebar window controls =====
@@ -2071,19 +2105,6 @@ function savePlaylistState(){
   if(!playlist.length)return;
   try{LS.set('pvp-playlist',JSON.stringify({folder:plFolder,names:playlist.map(x=>x.name),cur:plIdx>=0?playlist[plIdx].name:null}));}catch(e){}
 }
-function restorePlaylist(){
-  try{
-    const saved=JSON.parse(LS.get('pvp-playlist','null'));
-    if(!saved||!Array.isArray(saved.names)||!saved.names.length||!saved.folder)return;
-    plFolder=saved.folder;
-    playlist.length=0;
-    saved.names.forEach(n=>playlist.push({name:n,file:null,url:'',subFile:null,restored:true}));
-    plIdx=saved.cur?Math.max(0,playlist.findIndex(p=>p.name===saved.cur)):0;
-    tbPlaylist.hidden=false;
-    setPlaylistName(saved.folder);
-    renderPlList();
-  }catch(e){}
-}
 function restoreVolume(){if(!rememberSettings)return 1;const x=parseFloat(LS.get('pvp-volume','1'));return isFinite(x)?Math.max(0,Math.min(2,x)):1;}
 function restoreSpeed(){if(!rememberSettings)return 1;const x=parseFloat(LS.get('pvp-speed','1'));return isFinite(x)&&x>0?x:1;}
 function stepSpeed(dir){
@@ -2222,7 +2243,7 @@ document.getElementById('upd-later').onclick=()=>{closeUpdatePopup();};
 document.getElementById('upd-install').onclick=()=>{startInstall();};
 updBackdrop.onclick=()=>{closeUpdatePopup();};
 
-showCtl();applyVolume(restoreVolume());applySpeed(restoreSpeed());hudReady=true;renderSubtitleMenu();renderAudioMenu();syncAutoplay();syncSortBtn();renderTitlebar();updateCcActive();restorePlaylist();renderRecentFolders();postMsg({type:'live-captions-init'});setTimeout(checkUpdate,1200);
+showCtl();applyVolume(restoreVolume());applySpeed(restoreSpeed());hudReady=true;renderSubtitleMenu();renderAudioMenu();syncAutoplay();syncSortBtn();renderTitlebar();updateCcActive();renderRecentFolders();postMsg({type:'live-captions-init'});setTimeout(checkUpdate,1200);
 let rc=0;document.addEventListener("contextmenu",e=>{e.preventDefault();const n=Date.now();if(n-rc<400){if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage("fullscreen");setFs(!isFs);rc=0;}else{rc=n;setTimeout(()=>rc=0,400);}});
 const p=new URLSearchParams(location.search);if(p.get("src")){try{let s=p.get("src");if(/^[a-zA-Z]:[\\\\/]/.test(s))s="file:///"+s.replace(/\\\\/g,"/").replace(/ /g,"%20");v.src=s;v.play();setVideoName(p.get("src"));}catch(e){}}
 </script></body></html>"####;

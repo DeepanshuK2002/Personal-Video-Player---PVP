@@ -2,6 +2,26 @@
 
 All notable releases of PVP+. Newest first.
 
+## PVP+ v0.8.6
+
+### Changed
+
+- **Playlist no longer auto-opens in the top bar** — after closing and reopening the app, the last playlist folder is still offered in the Open menu's recent list, but the top bar stays clean until you actually pick a playlist (a previous one or a new folder).
+- **Fullscreen settings moved above Subtitles**, and now include a **Brightness** slider (20–200%) and an **Eye comfort** toggle (warm, low-blue filter), both applied to the video and remembered across launches. The top-bar-on-hover toggle lives there too.
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.6-win-x64.zip` — both in one archive
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+- Live Captions requires Windows 11 22H2 or later.
+
+**Full changelog**: https://github.com/DeepanshuK2002/Personal-Video-Player---PVP/compare/v0.8.5...v0.8.6
+
 ## PVP+ v0.8.5
 
 ### Changed
