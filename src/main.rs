@@ -2367,6 +2367,13 @@ fn ffmpeg_path() -> Option<std::path::PathBuf> {
     static FF: OnceLock<Option<std::path::PathBuf>> = OnceLock::new();
     FF.get_or_init(|| {
         let mut cands: Vec<std::path::PathBuf> = Vec::new();
+        // Portable layout: an ffmpeg shipped next to the player wins over the system one.
+        if let Ok(exe) = std::env::current_exe() {
+            if let Some(dir) = exe.parent() {
+                cands.push(dir.join("ffmpeg.exe"));
+                cands.push(dir.join("ffmpeg").join("bin").join("ffmpeg.exe"));
+            }
+        }
         if let Some(paths) = std::env::var_os("PATH") {
             for d in std::env::split_paths(&paths) {
                 cands.push(d.join("ffmpeg.exe"));
