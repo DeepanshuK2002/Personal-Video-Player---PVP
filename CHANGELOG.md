@@ -2,6 +2,25 @@
 
 All notable releases of PVP+. Newest first.
 
+## PVP+ v0.8.11
+
+### Changed
+
+- The project link in the About popup now uses the Folder Git icon.
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.11-win-x64.zip` — both in one archive
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+- Live Captions requires Windows 11 22H2 or later.
+
+**Full changelog**: https://github.com/DeepanshuK2002/Personal-Video-Player---PVP/compare/v0.8.10...v0.8.11
+
 ## PVP+ v0.8.10
 
 ### Changed
