@@ -49,10 +49,36 @@ jobs:
           name: personal-video-player-windows-x64
           path: dist/*
 
+      # Pull this version's section out of CHANGELOG.md so the release body
+      # carries the feature list instead of only the auto-generated footer.
+      - name: Extract release notes
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $lines = Get-Content CHANGELOG.md -Encoding utf8
+          $start = -1
+          for ($i = 0; $i -lt $lines.Count; $i++) {
+            if ($lines[$i] -match ('^##\s.*\b' + [regex]::Escape($tag) + '\b')) { $start = $i; break }
+          }
+          if ($start -ge 0) {
+            $end = $lines.Count
+            for ($i = $start + 1; $i -lt $lines.Count; $i++) {
+              if ($lines[$i] -match '^##\s') { $end = $i; break }
+            }
+            $notes = ($lines[$start..($end - 1)] -join "`n").Trim()
+            Write-Output "Found changelog section for $tag ($($notes.Length) chars)"
+          } else {
+            $notes = ""
+            Write-Warning "No CHANGELOG.md section for $tag; falling back to generated notes"
+          }
+          Set-Content -Path release-notes.md -Value $notes -Encoding utf8 -NoNewline
+
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          body_path: release-notes.md
           generate_release_notes: true
           files: |
             dist/personal-video-player.exe

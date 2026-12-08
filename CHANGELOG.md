@@ -1,0 +1,196 @@
+# Changelog
+
+All notable releases of PVP+. Newest first.
+
+## PVP+ v0.8.0
+
+Style and resume controls that stay out of your way.
+
+### New Features
+
+- **Remember subtitle & caption styles** — the subtitle style and live-caption style editors now have a **Remember this style** checkbox. Checked (the default) saves every change and restores it on the next launch; unchecked leaves your saved style untouched on disk while you experiment.
+- **Recent playlists** — the video/playlist menu lists your last five opened playlist folders right above *Add video*, most recent at the bottom. Click one to reopen it directly (the folder handle is kept in IndexedDB, so no picker dialog unless Windows asks for permission again).
+- **Speed up to 5×** — the `]` shortcut now steps playback speed above 2× all the way to 5× (and `[` back down), matching the extended speed slider and preset list.
+- **Resume play toast** — videos always start from the beginning, and a compact toast at the top of the screen offers to jump to where you left off. It dismisses after 20 seconds, can be closed early, and hovering keeps it open until the mouse leaves.
+- **Hover / drag seek handle** on the progress bar — hover the timeline to see a seek handle, then drag to scrub precisely.
+- **Cleaner settings** — the *General* section is gone; *Remember settings* now lives inside the subtitle/caption style popup next to the new style-memory checkbox.
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.0-win-x64.zip` — both in one archive
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+- Settings, resume positions, playlist state, and recent-folder handles are stored locally on your machine — nothing is uploaded.
+
+**Full changelog**: https://github.com/DeepanshuK2002/Personal-Video-Player---PVP/compare/v0.7.0...v0.8.0
+
+## PVP+ v0.7.0
+
+Seven new features — no more re-arranging your setup every time you open the app.
+
+### New Features
+
+- **Resume playback** — PVP+ remembers where you stopped. The position is saved every 5 seconds, on pause, and when the window closes. Reopen the same video and a **Continue watching?** prompt offers *Resume* or *Start over*. It matches by path, file identity, **or** file name, so opening from the command line, the file picker, drag-and-drop, or the playlist all find the same saved spot. Finishing a video clears its entry.
+- **Remember settings** — a new *Remember settings* toggle in Settings → General (on by default) persists playback speed and volume across launches, so you don't have to re-arrange them every time. Turning it off clears the stored values.
+- **Remember playlist** — the last playlist (folder, item order, and the currently selected video) is restored on startup, and reopening the same folder re-applies your exact order and selection.
+- **Video-only playlists** — the playlist and drag-and-drop now use a strict filter (known video extensions or a `video/*` MIME type), so non-video files are ignored instead of cluttering the list.
+- **Green titles for near-complete videos** — a playlist item within its last 2 minutes (or 25% for short videos) turns green to show you're nearly done, and finished videos stay green. The state is remembered across sessions.
+- **Caption + subtitle popup** — a floating popup that shows the Windows Live Captions text and your external `.srt` / `.vtt` subtitle together, each in its own labelled row. Toggle it from Settings → General or the CC menu.
+- **Playback speed slider up to 4×** — a slider above the preset speed buttons (0.5×–4×, step 0.1) with a live value readout. The `[` and `]` shortcuts now step through the current slider value too.
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file (4,014,592 bytes), run it anywhere
+- `PVP-Setup.exe` — optional installer (4,284,416 bytes)
+- `PVP-plus-v0.7.0-win-x64.zip` — both in one archive (3,705,352 bytes)
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+- Settings, resume positions, and playlist state are stored in the app's local storage on your machine — nothing is uploaded.
+
+**Full changelog**: https://github.com/DeepanshuK2002/Personal-Video-Player---PVP/compare/v0.6.2...v0.7.0
+
+## PVP+ v0.6.2
+
+### Fixed
+- **No more live-subtitle splash**: turning Live Captions on no longer flashes the caption window. The park watchdog now also arms for windows it adopts (already-running Live Captions), re-asserting the transparent layered state every 5 ms — Live Captions can no longer paint itself back on screen during startup or re-dock.
+- Spawning ffmpeg conversions with `CREATE_NO_WINDOW` — no black console window flashes while converting.
+
+### Changed
+- Version bump to v0.6.2; site download links updated.
+
+## PVP+ v0.6.1
+
+**Fixes**
+- Update downloads now run natively — fixes `Download failed: Failed to fetch` (browser CORS was blocking GitHub release assets; the downloader now uses the system HTTP stack instead of `fetch`)
+- Taskbar / Alt-Tab tooltip now shows the app name (`PVP+`, or `PVP | <file>` while playing) instead of the local server URL
+- Settings menu: the update icon now sits directly beside the Donate icon instead of stretching across the row
+- About row size text corrected to ~3.8 MB
+
+**Installer — new `PVP-Setup.exe` asset**
+- Confirmation dialog when setup finishes, Start Menu shortcut, and an Apps-and-features listing (DisplayVersion, EstimatedSize, uninstall entry)
+- Registers double-click-for-videos file associations
+
+**Downloads**
+- `personal-video-player.exe` — one portable file (3,994,624 bytes), run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.6.1-win-x64.zip` — both in one archive
+
+## What's new in v0.6.0
+
+**Plays MPEG-TS / DVR rips.** Open a `.ts`, `.m2ts`, or a transport-stream file that was renamed `.mp4`, and PVP+ now plays it. The WebView2 engine has no MPEG-TS demuxer, so PVP+ remuxes the file to MP4 on the fly with your system `ffmpeg` (stream copy — no re-encode, no quality loss), then plays the result.
+
+- **Auto-detects the container** by reading the file header, not just the extension — a TS stream named `.mp4` is handled correctly.
+- **Conversion UI**: a progress toast shows remux percentage; the temp MP4 is cached in `%TEMP%\pvp-remux`, so the same file plays instantly next time.
+- **Graceful fallback**: no `ffmpeg` installed? PVP+ tells you exactly how to get it (`winget install ffmpeg`) instead of failing silently.
+- **Drag-and-drop still works**: dropped/selected files are uploaded to a local temp copy first, so odd containers convert just like CLI-opened ones.
+
+Fixes:
+
+- Decode/format errors now surface a real message in the titlebar instead of a generic failure.
+- Bumped to v0.6.0.
+
+## Install
+
+Download `personal-video-player.exe` (3.8 MB) and run it — no installer. For MPEG-TS support, install ffmpeg (`winget install ffmpeg`).
+
+## Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+- The remux needs free disk space roughly equal to the source file (temporary, cleaned from `%TEMP%`).
+
+**Full changelog**: https://github.com/DeepanshuK2002/Personal-Video-Player---PVP/compare/v0.5.0...v0.6.0
+
+Highlights:- Live Captions: style editor outline stroke + box shadow controls, language dropdown with hi-IN, ON badge immediately on toggle, whole-line clipping (no sliced text), 60%-width text wrap - CC menu: style palette icons on both rows, Lucide asterisk icon, ON/OFF left of palette - Timeline hover preview (thumbnail + timestamp), renders above live captions and local subtitles - Volume warning auto-clears, custom select chevrons, donate button in titlebar - Captions never auto-start on launch
+
+**Packages**
+- `personal-video-player-v0.5.0.zip` - portable package: player + README + LICENSE (recommended)
+- `personal-video-player.exe` - the single 3.7 MB binary, if you just want the file
+
+## PVP+ v0.3.0 - Live Captions
+
+### New Features
+- **Live Captions (Speech-to-Text)**: Real-time transcription using Windows native Web Speech API
+- **CC Button**: Toggle live captions with Lucide closed-caption outline icon
+- **Settings Menu**: Click the PVP logo to open settings with gear icon (appears on hover)
+- **Live Captions Settings**: Language, Font Size (12-32px), Font Color, Background Color/Opacity, Position (Bottom/Top/Center), Max Lines (1-5)
+
+### Improvements
+- Brandmark hover effect: logo changes to settings icon
+- Settings menu includes: Playback Speed, Subtitles, Audio Tracks, Live Captions
+- Live captions overlay renders directly over video (not separate window)
+- Web Speech API uses Windows on-device speech recognition
+
+### Download
+Download personal-video-player.exe from the assets below.
+
+### Requirements
+- Windows 10/11
+- WebView2 Runtime
+- Microphone access for live captions (uses video audio via Web Audio API)
+
+## PVP+ v0.2.0 - Settings Menu with Subtitle & Audio Track Selection
+
+### New Features
+- **Settings Menu**: Gear icon appears on hover over video controls (right side)
+- **Subtitle Selection**: 
+  - Automatic detection of internal subtitle tracks (MKV, MP4 with embedded subs)
+  - Load external subtitle files (SRT, VTT)
+  - Sync management with offset adjustment (-60s to +60s)
+  - Apply/Reset sync buttons
+- **Audio Track Selection**:
+  - Automatic detection of internal audio tracks
+  - Load external audio files
+  - Switch between multiple audio tracks
+
+### Improvements
+- Clean dropdown menus with track info (language, label, default status)
+- External tracks clearly marked
+- Subtitle sync controls appear when external subtitle is selected
+
+### Download
+Download `personal-video-player.exe` from the assets below.
+
+### Requirements
+- Windows 10/11
+- WebView2 Runtime (usually pre-installed)
+
+### Usage
+```bash
+personal-video-player.exe "path\to\video.mp4"
+```
+Or drag and drop a video file onto the window.
+
+Initial release of Personal Video Player (PVP)
+
+A lightweight, modern video player built with Rust using WebView2.
+
+## Features
+- Clean, minimal interface with auto-hiding controls
+- Drag & drop video files to play
+- Full keyboard shortcuts support
+- Playback speed control (0.5x - 2x)
+- Volume boost up to 200%
+- Fullscreen support
+- Progress bar with click-to-seek
+- File association support
+- stdin piping support
+
+## Download
+Download `personal-video-player.exe` from the assets below.
+
+## Requirements
+- Windows 10/11
+- WebView2 Runtime (usually pre-installed)
+
+## Usage
+```bash
+personal-video-player.exe "path\to\video.mp4"
+```
+Or drag and drop a video file onto the window.
+

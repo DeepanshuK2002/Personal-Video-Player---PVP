@@ -494,19 +494,35 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
 .caps-popup .caps-tag.cap{background:rgba(116,192,252,.18);color:rgb(116,192,252)}
 .caps-popup .caps-text{color:#eee;white-space:pre-wrap;word-break:break-word}
 .caps-popup .caps-text.empty{color:#666;font-style:italic}
-/* Resume prompt */
-.resume-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:60}
-.resume-backdrop.show{display:flex}
-.resume-card{background:#222;border:1px solid #333;border-radius:12px;padding:18px 22px 16px;width:320px;max-width:92vw;display:flex;flex-direction:column;gap:6px}
-.resume-title{font-size:15px;font-weight:600;color:#eee}
-.resume-sub{font-size:12.5px;color:#9ab}
-.resume-time{font-size:22px;font-weight:600;color:rgb(116,192,252);text-align:center;padding:6px 0 2px}
-.resume-btns{display:flex;gap:8px;margin-top:10px}
-.resume-btns button{flex:1;padding:9px;border:none;border-radius:6px;font-size:13px;cursor:pointer}
+/* Resume toast — sits at the top of the screen for 20s, hover keeps it open */
+.resume-toast{position:fixed;top:44px;left:50%;transform:translateX(-50%) translateY(-10px);z-index:70;display:flex;align-items:center;gap:12px;background:rgba(24,24,24,.97);border:1px solid #3a3a3a;border-radius:10px;padding:10px 12px;box-shadow:0 8px 26px rgba(0,0,0,.6);opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease;max-width:min(92vw,460px)}
+.resume-toast.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+.resume-toast .rt-body{min-width:0}
+.resume-toast .rt-title{font-size:13px;font-weight:600;color:#eee}
+.resume-toast .rt-sub{font-size:11.5px;color:#9ab;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resume-toast .rt-time{font-size:13px;font-weight:600;color:rgb(116,192,252);flex-shrink:0}
+.resume-toast .rt-btns{display:flex;gap:6px;flex-shrink:0}
+.resume-toast .rt-btns button{padding:6px 12px;border:none;border-radius:6px;font-size:12.5px;cursor:pointer}
 #resume-go{background:rgb(116,192,252);color:#000;font-weight:600}
 #resume-go:hover{filter:brightness(1.08)}
-#resume-new{background:#333;color:#fff}
-#resume-new:hover{background:#444}
+#resume-close{background:#333;color:#ccc}
+#resume-close:hover{background:#444;color:#fff}
+
+/* Remember toggles inside the style popup */
+.style-remember{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;border-top:1px solid #333;font-size:12.5px;color:#ddd}
+.style-remember label{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;min-width:0}
+.style-remember input[type=checkbox]{width:15px;height:15px;accent-color:rgb(116,192,252);cursor:pointer;flex-shrink:0}
+.style-remember .sr-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.style-remember .sr-hint{font-size:10.5px;color:#777}
+
+/* Recent playlist folders listed above "Add video" */
+.om-recent-head{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:#888;padding:7px 10px 3px;border-top:1px solid #333;margin-top:3px}
+.om-recent-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.om-recent-item svg{stroke:#9ab}
+
+/* Hover / drag seek handle for the progress bar */
+#tl-handle{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid rgb(116,192,252);transform:translate(-50%,-50%) scale(.55);pointer-events:none;opacity:0;transition:opacity .12s,transform .12s;box-shadow:0 1px 5px rgba(0,0,0,.55);z-index:3}
+#tl:hover #tl-handle,#tl.dragging #tl-handle{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
 </style></head><body>
 <div id="titlebar">
@@ -543,15 +559,10 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
         <div class="settings-section">
           <h4>Playback Speed</h4>
           <div class="speed-slider-row">
-            <input type="range" id="speed-slider" min="0.5" max="4" step="0.1" value="1" aria-label="Playback speed">
+            <input type="range" id="speed-slider" min="0.5" max="5" step="0.1" value="1" aria-label="Playback speed">
             <span id="speed-slider-val">1.0x</span>
           </div>
           <div class="speed-options" id="speedmenu"></div>
-        </div>
-        <div class="settings-section">
-          <h4>General</h4>
-          <div class="set-row"><span>Remember settings</span><button id="remember-settings" class="lc-toggle-btn" aria-pressed="true">ON</button></div>
-          <div class="set-row"><span>Caption + subtitle popup</span><button id="caps-popup-btn" class="lc-toggle-btn" aria-pressed="false">OFF</button></div>
         </div>
         <div class="settings-section">
           <h4 class="section-head"><span>Subtitles</span><button class="palette-btn" id="pal-sub-set" title="Subtitle style"><svg viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/></svg></button></h4>
@@ -628,7 +639,7 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
     </div>
     <button id="play"></button>
     <span class="time" id="cur">00:00:00</span>
-    <div id="tl"><div id="fill"></div></div>
+    <div id="tl"><div id="fill"></div><div id="tl-handle"></div></div>
     <span class="time" id="end">00:00:00</span>
     <span id="spd"></span>
     <div class="volwrap">
@@ -655,13 +666,13 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
     <div class="donate-hint">Scan with any UPI app to pay &middot; click ID to copy</div>
   </div>
 </div>
-<div class="resume-backdrop" id="resume-backdrop">
-  <div class="resume-card">
-    <div class="resume-title">Continue watching?</div>
-    <div class="resume-sub" id="resume-name"></div>
-    <div class="resume-time" id="resume-time">00:00:00</div>
-    <div class="resume-btns"><button id="resume-go">Resume</button><button id="resume-new">Start over</button></div>
+<div class="resume-toast" id="resume-toast">
+  <div class="rt-body">
+    <div class="rt-title">Continue watching?</div>
+    <div class="rt-sub" id="resume-name"></div>
   </div>
+  <div class="rt-time" id="resume-time">00:00:00</div>
+  <div class="rt-btns"><button id="resume-go">Resume</button><button id="resume-close" title="Close">&#10005;</button></div>
 </div>
 <div class="caps-popup" id="caps-popup">
   <div class="caps-head"><span>Caption + Subtitle</span><button id="caps-close" title="Close">&#10005;</button></div>
@@ -685,9 +696,18 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
     <div class="style-row"><label>Outline</label><input type="range" id="st-outline" min="0" max="3" step="1"><span id="st-outline-v"></span></div>
     <div class="style-row"><label>Outline color</label><input type="color" id="st-olcolor"></div>
   </div>
+  <div class="style-remember">
+    <label for="st-remember"><input type="checkbox" id="st-remember" checked><span>Remember this style</span></label>
+    <span class="sr-hint">saved on next launch</span>
+  </div>
+  <div class="style-remember">
+    <label for="remember-settings"><span>Remember settings</span></label>
+    <span class="sr-right"><button id="remember-settings" class="lc-toggle-btn" aria-pressed="true">ON</button></span>
+  </div>
   <div class="style-foot"><button id="st-reset">Reset</button><button id="st-done">Done</button></div>
 </div>
 <div class="openmenu" id="openmenu" hidden>
+  <div id="om-recent" hidden></div>
   <div class="om-item" id="om-video"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m10 11.5 5 3-5 3v-6z"/></svg><span>Add video</span></div>
   <div class="om-item" id="om-playlist"><svg viewBox="0 0 24 24"><path d="M11 12H3"/><path d="M16 6H3"/><path d="M11 18H3"/><path d="M18 9v6"/><path d="M21 12H6"/></svg><span>Add playlist</span></div>
 </div>
@@ -742,9 +762,8 @@ const speedmenu=document.getElementById("speedmenu");
 const speedSlider=document.getElementById("speed-slider");
 const speedSliderVal=document.getElementById("speed-slider-val");
 const rememberBtn=document.getElementById("remember-settings");
-const capsBtn=document.getElementById("caps-popup-btn");
 const capsPopup=document.getElementById("caps-popup");
-const resumeBackdrop=document.getElementById("resume-backdrop");
+const resumeToast=document.getElementById("resume-toast");
 const subtitleMenu=document.getElementById("subtitle-menu");
 const subtitleMenuSet=document.getElementById("subtitle-menu-set");
 const audioMenu=document.getElementById("audio-menu");
@@ -812,7 +831,7 @@ function setTitleError(msg){tbErr=msg;renderTitlebar();}
 play.innerHTML=PLAY;document.getElementById("open").innerHTML=FOLDER;document.getElementById("volbtn").innerHTML=VOLUME;fsbtn.innerHTML=FS;ccbtn.innerHTML=CC;
 play.onclick=toggle;v.onclick=toggle;v.onplay=()=>{play.innerHTML=PAUSE;ensureAudio();if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();};v.onpause=()=>{play.innerHTML=PLAY;saveResume();};v.ontimeupdate=upd;
 tl.onclick=e=>{const r=tl.getBoundingClientRect();if(v.duration)v.currentTime=(e.clientX-r.left)/r.width*v.duration;};
-const tlPrev=document.getElementById('tl-preview'),tlPrevV=document.getElementById('tl-prev-v'),tlPrevT=document.getElementById('tl-prev-t');
+const tlPrev=document.getElementById('tl-preview'),tlPrevV=document.getElementById('tl-prev-v'),tlPrevT=document.getElementById('tl-prev-t'),tlHandle=document.getElementById('tl-handle');
 let tlPrevLastSeek=0;
 function syncTlPrevSrc(){if(v.src&&tlPrevV.getAttribute('src')!==v.src){tlPrevV.src=v.src;tlPrevV.pause();}}
 v.addEventListener('loadstart',syncTlPrevSrc);
@@ -822,6 +841,7 @@ tl.addEventListener('mousemove',e=>{
   if(!v.duration||!isFinite(v.duration)){tlPrev.hidden=true;return;}
   const r=tl.getBoundingClientRect();
   const f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+  if(tlHandle)tlHandle.style.left=(f*100)+'%';
   const t=f*v.duration;
   tlPrev.hidden=false;
   tlPrevT.textContent=fmt(t);
@@ -835,9 +855,20 @@ tl.addEventListener('mousemove',e=>{
   }
 });
 tl.addEventListener('mouseleave',()=>{tlPrev.hidden=true;});
+// Draggable seek handle: hover shows it, press-drag scrubs the video.
+let tlDragging=false;
+function tlSeekTo(clientX){
+  const r=tl.getBoundingClientRect();
+  const f=Math.max(0,Math.min(1,(clientX-r.left)/r.width));
+  if(tlHandle)tlHandle.style.left=(f*100)+'%';
+  if(v.duration)v.currentTime=f*v.duration;
+}
+tl.addEventListener('mousedown',e=>{if(!v.duration)return;tlDragging=true;tl.classList.add('dragging');tlSeekTo(e.clientX);e.preventDefault();});
+window.addEventListener('mousemove',e=>{if(tlDragging)tlSeekTo(e.clientX);});
+window.addEventListener('mouseup',()=>{if(tlDragging){tlDragging=false;tl.classList.remove('dragging');}});
 end.onclick=()=>{showRemaining=!showRemaining;if(v.duration)upd();}
-const SPEEDS=[0.5,0.7,1,1.3,1.5,1.6,1.7,1.8,1.9,2];
-function applySpeed(val){val=Number(val);if(!isFinite(val)||val<=0)val=1;val=Math.max(0.1,Math.min(4,val));const idx=SPEEDS.reduce((b,cur,i)=>Math.abs(cur-val)<Math.abs(SPEEDS[b]-val)?i:b,0);speed=Math.abs(SPEEDS[idx]-val)<0.001?SPEEDS[idx]:val;v.playbackRate=speed;spd.textContent=speed!==1?speed.toFixed(1)+'x':'';const vi=document.getElementById("volind");if(hudReady){vi.style.opacity=0;clearTimeout(volTimer);}spdind.textContent=speed.toFixed(1)+'x';if(hudReady)spdind.classList.add("show");clearTimeout(spdTimer);spdTimer=setTimeout(()=>spdind.classList.remove("show"),900);renderSpeedMenu();if(rememberSettings)LS.set('pvp-speed',speed);}
+const SPEEDS=[0.5,0.7,1,1.3,1.5,1.6,1.7,1.8,1.9,2,2.2,2.5,3,3.5,4,4.5,5];
+function applySpeed(val){val=Number(val);if(!isFinite(val)||val<=0)val=1;val=Math.max(0.1,Math.min(5,val));const idx=SPEEDS.reduce((b,cur,i)=>Math.abs(cur-val)<Math.abs(SPEEDS[b]-val)?i:b,0);speed=Math.abs(SPEEDS[idx]-val)<0.001?SPEEDS[idx]:val;v.playbackRate=speed;spd.textContent=speed!==1?speed.toFixed(1)+'x':'';const vi=document.getElementById("volind");if(hudReady){vi.style.opacity=0;clearTimeout(volTimer);}spdind.textContent=speed.toFixed(1)+'x';if(hudReady)spdind.classList.add("show");clearTimeout(spdTimer);spdTimer=setTimeout(()=>spdind.classList.remove("show"),900);renderSpeedMenu();if(rememberSettings)LS.set('pvp-speed',speed);}
 function renderSpeedMenu(){
   speedmenu.innerHTML='';
   SPEEDS.forEach(s=>{
@@ -873,7 +904,7 @@ tbTitle.ondblclick=e=>{e.stopPropagation();postMsg({type:"win-max"});};
 // Manual window edge resize (native borders are gone)
 let reEdge=null,reX=0,reY=0,reMoved=false,suppressNextClick=false;
 const EDGE_CUR={"left":"ew-resize","right":"ew-resize","top":"ns-resize","bottom":"ns-resize","top-left":"nwse-resize","bottom-right":"nwse-resize","top-right":"nesw-resize","bottom-left":"nesw-resize"};
-const MENU_SEL=".pl-menu,.cc-menu,.openmenu,.upd-popup,.upd-backdrop,#settingsmenu,.style-popup,.style-backdrop,#suboverlay,#titlebar,.caps-popup,.resume-backdrop";
+const MENU_SEL=".pl-menu,.cc-menu,.openmenu,.upd-popup,.upd-backdrop,#settingsmenu,.style-popup,.style-backdrop,#suboverlay,#titlebar,.caps-popup,.resume-toast";
 function edgeAt(x,y){const W=innerWidth,H=innerHeight,T=6;let e=null;
  if(x<=T)e="left";else if(x>=W-T)e="right";
  if(y<=T)e=e?(e==="left"?"top-left":"top-right"):"top";
@@ -1426,10 +1457,12 @@ const LCSTYLE_DEFAULT={family:'system-ui',weight:'400',size:16,color:'#74c0fc',b
 let lcStyle=Object.assign({},LCSTYLE_DEFAULT);
 try{const s=JSON.parse(localStorage.getItem('pvp-lcstyle')||'null');if(s)Object.assign(lcStyle,s);}catch(e){}
 let styleTarget='sub';
+function styleRememberKey(){return styleTarget==='cap'?'pvp-lcstyle-remember':'pvp-substyle-remember';}
+function styleRememberOn(){return LS.get(styleRememberKey(),'1')!=='0';}
 function saveLcStyle(){try{localStorage.setItem('pvp-lcstyle',JSON.stringify(lcStyle));}catch(e){}}
 function curStyle(){return styleTarget==='cap'?lcStyle:subStyle;}
 function applyCurStyle(){if(styleTarget==='cap')applyLcStyle();else applySubStyle();}
-function saveCurStyle(){if(styleTarget==='cap')saveLcStyle();else saveSubStyle();}
+function saveCurStyle(){if(!styleRememberOn())return;if(styleTarget==='cap')saveLcStyle();else saveSubStyle();}
 let styleOpen=false;
 function saveSubStyle(){try{localStorage.setItem('pvp-substyle',JSON.stringify(subStyle));}catch(e){}}
 function hexToRgba(hex,a){
@@ -1555,6 +1588,8 @@ function syncStyleControls(){
   document.getElementById('st-outline').value=s.outline;
   document.getElementById('st-outline-v').textContent=s.outline;
   document.getElementById('st-olcolor').value=s.outlineColor;
+  const rem=document.getElementById('st-remember');
+  if(rem)rem.checked=styleRememberOn();
 }
 function openStylePopup(target){
   styleTarget=(target==='cap')?'cap':'sub';
@@ -1607,7 +1642,14 @@ document.getElementById('st-reset').onclick=()=>{
   else subStyle=Object.assign({},SUBSTYLE_DEFAULT);
   syncStyleControls();applyCurStyle();saveCurStyle();renderSubOverlay();renderLcStyleSample();
 };
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){setLcLangDd(false);if(resumeBackdrop.classList.contains('show'))closeResumePrompt();if(styleOpen){closeStylePopup();}else{closeUpdatePopup();closeAllMenus();closeDonateModal();}}});
+const stRememberEl=document.getElementById('st-remember');
+if(stRememberEl){stRememberEl.onchange=()=>{
+  const on=stRememberEl.checked;
+  LS.set(styleRememberKey(),on?'1':'0');
+  if(on){saveCurStyle();}
+  else{try{localStorage.removeItem(styleTarget==='cap'?'pvp-lcstyle':'pvp-substyle');}catch(e){}}
+};}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){setLcLangDd(false);if(resumeToast&&resumeToast.classList.contains('show'))closeResumePrompt();if(styleOpen){closeStylePopup();}else{closeUpdatePopup();closeAllMenus();closeDonateModal();}}});
 applySubStyle();
 applyLcStyle();
 
@@ -1753,7 +1795,12 @@ function movePl(from,to){
   savePlaylistState();
 }
 document.getElementById('folder-input').onchange=e=>{
-  if(e.target.files&&e.target.files.length)buildPlaylist(e.target.files);
+  const fs=e.target.files;
+  if(fs&&fs.length){
+    const rel=(fs[0].webkitRelativePath||'').split('/')[0];
+    if(rel)addRecentFolder(rel,null);
+    buildPlaylist(fs);
+  }
   e.target.value='';
 };
 v.addEventListener('ended',()=>{
@@ -1857,12 +1904,74 @@ async function walkDirHandle(h,prefix){
   }
   return out;
 }
+// --- recently opened playlist folders (names in localStorage, handles in IndexedDB) ---
+let recentDbP=null;
+function recentDb(){
+  if(recentDbP)return recentDbP;
+  recentDbP=new Promise((res,rej)=>{
+    try{
+      const rq=indexedDB.open('pvp-recent-folders',1);
+      rq.onupgradeneeded=()=>{if(!rq.result.objectStoreNames.contains('handles'))rq.result.createObjectStore('handles');};
+      rq.onsuccess=()=>res(rq.result);
+      rq.onerror=()=>rej(rq.error);
+    }catch(e){rej(e);}
+  });
+  return recentDbP;
+}
+function saveRecentHandle(name,handle){
+  recentDb().then(db=>new Promise((res,rej)=>{const tx=db.transaction('handles','readwrite');tx.objectStore('handles').put(handle,name);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);})).catch(()=>{});
+}
+function getRecentHandle(name){
+  return recentDb().then(db=>new Promise((res,rej)=>{const tx=db.transaction('handles','readonly');const rq=tx.objectStore('handles').get(name);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error);})).catch(()=>null);
+}
+function getRecentFolders(){
+  try{const a=JSON.parse(LS.get('pvp-recent-folders','[]'));return Array.isArray(a)?a.filter(x=>typeof x==='string').slice(-5):[];}catch(e){return [];}
+}
+function addRecentFolder(name,handle){
+  if(!name)return;
+  const list=getRecentFolders().filter(n=>n!==name);
+  list.push(name); // most recent goes to the bottom
+  LS.set('pvp-recent-folders',JSON.stringify(list.slice(-5)));
+  if(handle)saveRecentHandle(name,handle);
+  renderRecentFolders();
+}
+function renderRecentFolders(){
+  const box=document.getElementById('om-recent');
+  if(!box)return;
+  const names=getRecentFolders();
+  if(!names.length){box.hidden=true;box.innerHTML='';return;}
+  box.hidden=false;
+  box.innerHTML='<div class="om-recent-head">Recent playlists</div>';
+  names.forEach(n=>{
+    const d=document.createElement('div');
+    d.className='om-item om-recent-item';
+    d.title=n;
+    d.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>'+escHtml(n)+'</span>';
+    d.onclick=e=>{e.stopPropagation();openmenu.hidden=true;syncOpenBtn();openRecentFolder(n);};
+    box.appendChild(d);
+  });
+}
+async function openRecentFolder(name){
+  try{
+    const h=await getRecentHandle(name);
+    if(h){
+      let perm='granted';
+      try{if(h.queryPermission)perm=await h.queryPermission({mode:'read'});}catch(e){}
+      if(perm!=='granted'){try{if(h.requestPermission)perm=await h.requestPermission({mode:'read'});}catch(e){}}
+      if(perm==='granted'){
+        const files=await walkDirHandle(h,h.name);
+        if(files.length){buildPlaylist(files);return;}
+      }
+    }
+  }catch(e){}
+  pickFolderPlaylist();
+}
 async function pickFolderPlaylist(){
   if(window.showDirectoryPicker){
     try{
       const h=await window.showDirectoryPicker({mode:"read"});
       const files=await walkDirHandle(h,h.name);
-      if(files.length)buildPlaylist(files);
+      if(files.length){addRecentFolder(h.name,h);buildPlaylist(files);}
       return;
     }catch(err){
       if(err&&err.name==="AbortError")return;
@@ -1914,6 +2023,16 @@ function findResumeTime(){
   }
   return {t:NaN,key:''};
 }
+let resumeTimer=null,resumeDeadline=0,resumeLeft=20000;
+function hideResumePrompt(){
+  clearTimeout(resumeTimer);resumeTimer=null;
+  if(resumeToast)resumeToast.classList.remove('show');
+}
+function startResumeTimer(){
+  clearTimeout(resumeTimer);
+  resumeDeadline=Date.now()+resumeLeft;
+  resumeTimer=setTimeout(hideResumePrompt,resumeLeft);
+}
 function checkResume(){
   if(!currentVideoKey||resumePromptShown)return;
   const r=findResumeTime();
@@ -1926,8 +2045,12 @@ function checkResume(){
   const nm=document.getElementById('resume-name'),tm=document.getElementById('resume-time');
   if(nm)nm.textContent=tbVidName||'this video';
   if(tm)tm.textContent=fmt(t);
-  resumeBackdrop.classList.add('show');
-  try{v.pause();}catch(e){}
+  // Playback always starts at the beginning; the toast only offers to jump ahead.
+  if(resumeToast){
+    resumeToast.classList.add('show');
+    resumeLeft=20000;
+    startResumeTimer();
+  }
 }
 function plKey(name){return plFolder?plFolder+'/'+name:String(name||'');}
 function isPlaylistVideo(f){
@@ -1973,7 +2096,6 @@ function updateCapsPopup(){
 function setCapsPopup(open){
   capsPopupOpen=!!open;
   if(capsPopup)capsPopup.classList.toggle('show',capsPopupOpen);
-  if(capsBtn){capsBtn.textContent=capsPopupOpen?'ON':'OFF';capsBtn.classList.toggle('on',capsPopupOpen);capsBtn.setAttribute('aria-pressed',capsPopupOpen?'true':'false');}
   const ccst=document.getElementById('cc-popup-state');
   if(ccst){ccst.textContent=capsPopupOpen?'ON':'OFF';ccst.classList.toggle('on',capsPopupOpen);}
   if(capsPopupOpen)updateCapsPopup();
@@ -1995,7 +2117,6 @@ function stepSpeed(dir){
   applySpeed(list[i]);
 }
 // --- wiring for the new controls ---
-if(capsBtn){capsBtn.onclick=e=>{e.stopPropagation();setCapsPopup(!capsPopupOpen);};}
 const capsClose=document.getElementById('caps-close');
 if(capsClose){capsClose.onclick=e=>{e.stopPropagation();setCapsPopup(false);};}
 const ccPopupRow=document.getElementById('cc-popup');
@@ -2008,15 +2129,14 @@ if(rememberBtn){rememberBtn.onclick=e=>{
   if(rememberSettings){LS.set('pvp-speed',speed);LS.set('pvp-volume',vol.value);}
   else{LS.set('pvp-speed','');LS.set('pvp-volume','');}
 };}
-const resumeGo=document.getElementById('resume-go'),resumeNew=document.getElementById('resume-new');
-function closeResumePrompt(){
-  resumeBackdrop.classList.remove('show');
-  try{v.muted=false;}catch(e){}
-  if(v.paused)v.play().catch(()=>{});
+const resumeGo=document.getElementById('resume-go'),resumeClose=document.getElementById('resume-close');
+function closeResumePrompt(){hideResumePrompt();}
+if(resumeGo){resumeGo.onclick=()=>{hideResumePrompt();try{v.currentTime=resumeAt||0;}catch(e){}if(v.paused)v.play().catch(()=>{});};}
+if(resumeClose){resumeClose.onclick=e=>{e.stopPropagation();hideResumePrompt();};}
+if(resumeToast){
+  resumeToast.addEventListener('mouseenter',()=>{clearTimeout(resumeTimer);resumeTimer=null;resumeLeft=Math.max(0,resumeDeadline-Date.now());});
+  resumeToast.addEventListener('mouseleave',()=>{if(resumeLeft<=0)hideResumePrompt();else startResumeTimer();});
 }
-if(resumeGo){resumeGo.onclick=()=>{resumeBackdrop.classList.remove('show');try{v.muted=false;}catch(e){}try{v.currentTime=resumeAt||0;}catch(e){}if(v.paused)v.play().catch(()=>{});};}
-if(resumeNew){resumeNew.onclick=()=>{const k=resumeAtKey;closeResumePrompt();if(k&&isFinite(resumePos[k])){delete resumePos[k];LS.set('pvp-resume',JSON.stringify(resumePos));}};}
-if(resumeBackdrop){resumeBackdrop.addEventListener('click',e=>{if(e.target===resumeBackdrop)closeResumePrompt();});}
 if(speedSlider){speedSlider.oninput=()=>{applySpeed(parseFloat(speedSlider.value));};}
 // --- save the position while watching and when leaving ---
 v.addEventListener('pause',saveResume);
@@ -2136,7 +2256,7 @@ document.getElementById('upd-later').onclick=()=>{closeUpdatePopup();};
 document.getElementById('upd-install').onclick=()=>{startInstall();};
 updBackdrop.onclick=()=>{closeUpdatePopup();};
 
-showCtl();applyVolume(restoreVolume());applySpeed(restoreSpeed());hudReady=true;renderSubtitleMenu();renderAudioMenu();syncAutoplay();syncSortBtn();syncRemember();renderTitlebar();updateCcActive();restorePlaylist();postMsg({type:'live-captions-init'});setTimeout(checkUpdate,1200);
+showCtl();applyVolume(restoreVolume());applySpeed(restoreSpeed());hudReady=true;renderSubtitleMenu();renderAudioMenu();syncAutoplay();syncSortBtn();syncRemember();renderTitlebar();updateCcActive();restorePlaylist();renderRecentFolders();postMsg({type:'live-captions-init'});setTimeout(checkUpdate,1200);
 let rc=0;document.addEventListener("contextmenu",e=>{e.preventDefault();const n=Date.now();if(n-rc<400){if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage("fullscreen");setFs(!isFs);rc=0;}else{rc=n;setTimeout(()=>rc=0,400);}});
 const p=new URLSearchParams(location.search);if(p.get("src")){try{let s=p.get("src");if(/^[a-zA-Z]:[\\\\/]/.test(s))s="file:///"+s.replace(/\\\\/g,"/").replace(/ /g,"%20");v.src=s;v.play();setVideoName(p.get("src"));}catch(e){}}
 </script></body></html>"####;
