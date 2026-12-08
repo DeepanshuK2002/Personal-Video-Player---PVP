@@ -403,7 +403,7 @@ body:not(.fs) .dnd{top:32px}
 .pl-head-btns{display:flex;gap:2px}
 .pl-sort-wrap{position:relative;display:flex}
 .pl-sort-menu{position:absolute;top:calc(100% + 6px);right:0;background:#222;border:1px solid #383838;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.6);z-index:60;min-width:170px;padding:5px}
-.pl-sort-menu .om-item{padding:7px 10px;font-size:12.5px}
+.pl-sort-menu .om-item{padding:7px 10px;font-size:12.5px;color:#fff}
 .pl-sort-menu .om-item.active{background:rgba(116,192,252,.15);color:rgb(116,192,252)}
 .pl-sort-sep{height:1px;background:rgba(255,255,255,.12);margin:5px 8px}
 .pl-head span{font-size:11px;text-transform:uppercase;color:#888;letter-spacing:.5px}
@@ -483,17 +483,7 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
 .pl-item.done .pl-name{color:#4ade80}
 .pl-item.done.cur .pl-name{color:#4ade80}
 /* Caption + subtitle popup */
-.caps-popup{position:fixed;top:44px;right:12px;width:320px;max-width:80vw;background:rgba(10,10,10,.94);border:1px solid #383838;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.6);z-index:58;display:none;padding:8px 10px}
-.caps-popup.show{display:block}
-.caps-popup .caps-head{display:flex;align-items:center;justify-content:space-between;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#888;margin-bottom:4px}
-.caps-popup .caps-head button{background:transparent;border:none;color:#aaa;cursor:pointer;font-size:14px;padding:0 4px}
-.caps-popup .caps-head button:hover{color:#fff}
-.caps-popup .caps-row{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid #2a2a2a;font-size:13px;line-height:1.4}
-.caps-popup .caps-row:first-of-type{border-top:none}
-.caps-popup .caps-tag{flex-shrink:0;font-size:10px;font-weight:600;letter-spacing:.5px;padding:2px 6px;border-radius:4px;background:#2b2b2b;color:#9fb4c7}
-.caps-popup .caps-tag.cap{background:rgba(116,192,252,.18);color:rgb(116,192,252)}
-.caps-popup .caps-text{color:#eee;white-space:pre-wrap;word-break:break-word}
-.caps-popup .caps-text.empty{color:#666;font-style:italic}
+
 /* Resume toast — sits at the top of the screen for 20s, hover keeps it open */
 .resume-toast{position:fixed;top:44px;left:50%;transform:translateX(-50%) translateY(-10px);z-index:70;display:flex;align-items:center;gap:12px;background:rgba(24,24,24,.97);border:1px solid #3a3a3a;border-radius:10px;padding:10px 12px;box-shadow:0 8px 26px rgba(0,0,0,.6);opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease;max-width:min(92vw,460px)}
 .resume-toast.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
@@ -516,7 +506,8 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
 .style-remember .sr-hint{font-size:10.5px;color:#777}
 
 /* Recent playlist folders listed above "Add video" */
-.om-recent-head{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:#888;padding:7px 10px 3px;border-top:1px solid #333;margin-top:3px}
+.om-recent-head{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:#888;padding:7px 10px 3px}
+#om-recent:not([hidden]) + #om-video{border-top:1px solid #333;margin-top:3px}
 .om-recent-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .om-recent-item svg{stroke:#9ab}
 
@@ -674,11 +665,6 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
   <div class="rt-time" id="resume-time">00:00:00</div>
   <div class="rt-btns"><button id="resume-go">Resume</button><button id="resume-close" title="Close">&#10005;</button></div>
 </div>
-<div class="caps-popup" id="caps-popup">
-  <div class="caps-head"><span>Caption + Subtitle</span><button id="caps-close" title="Close">&#10005;</button></div>
-  <div class="caps-row"><span class="caps-tag cap">Caption</span><span class="caps-text empty" id="caps-cap">No live caption</span></div>
-  <div class="caps-row"><span class="caps-tag">Subtitle</span><span class="caps-text empty" id="caps-sub">No subtitle</span></div>
-</div>
 <div class="style-backdrop" id="stylebackdrop"></div>
 <div class="style-popup" id="stylepopup">
   <div class="style-head"><span>Subtitle Style</span><button id="styleclose" title="Close">&#10005;</button></div>
@@ -700,10 +686,6 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
     <label for="st-remember"><input type="checkbox" id="st-remember" checked><span>Remember this style</span></label>
     <span class="sr-hint">saved on next launch</span>
   </div>
-  <div class="style-remember">
-    <label for="remember-settings"><span>Remember settings</span></label>
-    <span class="sr-right"><button id="remember-settings" class="lc-toggle-btn" aria-pressed="true">ON</button></span>
-  </div>
   <div class="style-foot"><button id="st-reset">Reset</button><button id="st-done">Done</button></div>
 </div>
 <div class="openmenu" id="openmenu" hidden>
@@ -721,7 +703,6 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
     </button>
   </div>
   <div class="cc-row" id="cc-live"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m18.065 8.496-12.125 7"/><path d="m5.94 8.504 12.125 7"/></svg><span>Live subtitle</span><span class="cc-live-state" id="cc-live-state">OFF</span><button class="palette-btn" id="pal-cap-cc" title="Live caption style"><svg viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/></svg></button></div>
-  <div class="cc-row" id="cc-popup"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10"/></svg><span>Caption + subtitle popup</span><span class="cc-live-state" id="cc-popup-state">OFF</span></div>
 </div>
 <div class="pl-menu" id="plmenu" hidden>
   <div class="pl-head"><span>Playlist</span><div class="pl-head-btns"><span class="pl-sort-wrap"><button id="sort-btn" title="Sort playlist">Sort By</button><div class="pl-sort-menu" id="sort-menu" hidden><div class="om-item" id="sort-time"><span>By time</span></div><div class="om-item" id="sort-name"><span>By name</span></div><div class="om-item" id="sort-dur"><span>By duration</span></div><div class="pl-sort-sep"></div><div class="om-item" id="sort-asc"><span>Ascending</span></div><div class="om-item" id="sort-desc"><span>Descending</span></div></div></span><button id="autoplay-btn" title="Autoplay next"><svg viewBox="0 0 24 24"><path d="M16 12H3"/><path d="M16 6H3"/><path d="M10 18H3"/><path d="m16 12 5 3-5 3v-6Z"/></svg></button></div></div>
@@ -744,7 +725,7 @@ let tbPlName='',tbVidName='',tbErr='';
 const LS={get(k,d){try{const x=localStorage.getItem(k);return x===null?d:x;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,String(v));}catch(e){}}};
 let rememberSettings=LS.get('pvp-remember-settings','1')!=='0';
 let currentVideoKey='',resumePromptShown=false,lastSaveAt=0,resumeAt=0,resumeAtKey='';
-let lastCapText='',lastSubText='',capsPopupOpen=false;
+
 let plFolder='';
 let resumePos={},completedMap={};
 try{resumePos=JSON.parse(LS.get('pvp-resume','{}'))||{};}catch(e){resumePos={};}
@@ -761,8 +742,7 @@ const ctl=document.getElementById("ctl");
 const speedmenu=document.getElementById("speedmenu");
 const speedSlider=document.getElementById("speed-slider");
 const speedSliderVal=document.getElementById("speed-slider-val");
-const rememberBtn=document.getElementById("remember-settings");
-const capsPopup=document.getElementById("caps-popup");
+
 const resumeToast=document.getElementById("resume-toast");
 const subtitleMenu=document.getElementById("subtitle-menu");
 const subtitleMenuSet=document.getElementById("subtitle-menu-set");
@@ -868,10 +848,11 @@ window.addEventListener('mousemove',e=>{if(tlDragging)tlSeekTo(e.clientX);});
 window.addEventListener('mouseup',()=>{if(tlDragging){tlDragging=false;tl.classList.remove('dragging');}});
 end.onclick=()=>{showRemaining=!showRemaining;if(v.duration)upd();}
 const SPEEDS=[0.5,0.7,1,1.3,1.5,1.6,1.7,1.8,1.9,2,2.2,2.5,3,3.5,4,4.5,5];
+const SPEED_PRESETS=[0.5,1,1.5,1.7,2];
 function applySpeed(val){val=Number(val);if(!isFinite(val)||val<=0)val=1;val=Math.max(0.1,Math.min(5,val));const idx=SPEEDS.reduce((b,cur,i)=>Math.abs(cur-val)<Math.abs(SPEEDS[b]-val)?i:b,0);speed=Math.abs(SPEEDS[idx]-val)<0.001?SPEEDS[idx]:val;v.playbackRate=speed;spd.textContent=speed!==1?speed.toFixed(1)+'x':'';const vi=document.getElementById("volind");if(hudReady){vi.style.opacity=0;clearTimeout(volTimer);}spdind.textContent=speed.toFixed(1)+'x';if(hudReady)spdind.classList.add("show");clearTimeout(spdTimer);spdTimer=setTimeout(()=>spdind.classList.remove("show"),900);renderSpeedMenu();if(rememberSettings)LS.set('pvp-speed',speed);}
 function renderSpeedMenu(){
   speedmenu.innerHTML='';
-  SPEEDS.forEach(s=>{
+  SPEED_PRESETS.forEach(s=>{
     const btn=document.createElement('button');
     btn.dataset.s=s;
     btn.textContent=s.toFixed(1)+'x';
@@ -904,7 +885,7 @@ tbTitle.ondblclick=e=>{e.stopPropagation();postMsg({type:"win-max"});};
 // Manual window edge resize (native borders are gone)
 let reEdge=null,reX=0,reY=0,reMoved=false,suppressNextClick=false;
 const EDGE_CUR={"left":"ew-resize","right":"ew-resize","top":"ns-resize","bottom":"ns-resize","top-left":"nwse-resize","bottom-right":"nwse-resize","top-right":"nesw-resize","bottom-left":"nesw-resize"};
-const MENU_SEL=".pl-menu,.cc-menu,.openmenu,.upd-popup,.upd-backdrop,#settingsmenu,.style-popup,.style-backdrop,#suboverlay,#titlebar,.caps-popup,.resume-toast";
+const MENU_SEL=".pl-menu,.cc-menu,.openmenu,.upd-popup,.upd-backdrop,#settingsmenu,.style-popup,.style-backdrop,#suboverlay,#titlebar,.resume-toast";
 function edgeAt(x,y){const W=innerWidth,H=innerHeight,T=6;let e=null;
  if(x<=T)e="left";else if(x>=W-T)e="right";
  if(y<=T)e=e?(e==="left"?"top-left":"top-right"):"top";
@@ -1276,9 +1257,9 @@ function pvpCaptionUpdate(d){
     inner.className='lc-inner';
     clip.appendChild(inner);
   }
-  if(inner.textContent!==txt)inner.textContent=txt;lastCapText=txt;updateCapsPopup();
+  if(inner.textContent!==txt)inner.textContent=txt;
 }
-function pvpCaptionClear(){liveCaptionsOverlay.textContent='';lastCapText='';updateCapsPopup();}
+function pvpCaptionClear(){liveCaptionsOverlay.textContent='';}
 function toggleLiveCaptions(){
   if(liveCaptionsEnabled){
     liveCaptionsEnabled=false;
@@ -1518,10 +1499,9 @@ function renderSubOverlay(){
     suboverlay.innerHTML='<div class="sub-line">Sample subtitle &mdash; The quick brown fox jumps over the lazy dog</div>';
     suboverlay.classList.add('show');
     suboverlay.dataset.sh='';
-    lastSubText='Sample subtitle — The quick brown fox jumps over the lazy dog';updateCapsPopup();
     return;
   }
-  if(!currentSubtitleTrack){suboverlay.innerHTML='';suboverlay.classList.remove('show');suboverlay.dataset.sh='';lastSubText='';updateCapsPopup();return;}
+  if(!currentSubtitleTrack){suboverlay.innerHTML='';suboverlay.classList.remove('show');suboverlay.dataset.sh='';return;}
   const lines=[];
   if(externalSubtitles.includes(currentSubtitleTrack)){
     const sub=currentSubtitleTrack,t=v.currentTime-subtitleOffset;
@@ -1531,10 +1511,8 @@ function renderSubOverlay(){
   }
   if(!lines.length){
     if(!suboverlay.childElementCount)suboverlay.classList.remove('show');
-    lastSubText='';updateCapsPopup();
     return;
   }
-  lastSubText=lines.join(' ');updateCapsPopup();
   const html=lines.map(t=>'<div class="sub-line">'+escHtml(t)+'</div>').join('');
   if(suboverlay.dataset.sh!==html){suboverlay.innerHTML=html;suboverlay.dataset.sh=html;}
   suboverlay.classList.add('show');
@@ -1994,7 +1972,7 @@ document.addEventListener("drop",e=>{
   }
   handleDropFiles(Array.from(dt.files||[]),false);
 });
-document.addEventListener("wheel",e=>{const t=e.target;if(t&&t.closest&&(t.closest("#settingsmenu")||t.closest("#plmenu")||t.closest(".style-popup")||t.closest("#caps-popup")))return;e.preventDefault();applyVolume(Math.max(0,Math.min(2,+vol.value+(e.deltaY<0?0.05:-0.05))));showCtl();});
+document.addEventListener("wheel",e=>{const t=e.target;if(t&&t.closest&&(t.closest("#settingsmenu")||t.closest("#plmenu")||t.closest(".style-popup")))return;e.preventDefault();applyVolume(Math.max(0,Math.min(2,+vol.value+(e.deltaY<0?0.05:-0.05))));showCtl();});
 // ===== New features: resume playback, remember settings/playlist, caption+subtitle popup =====
 function normKey(s){return String(s||'').replace(/\\/g,'/').toLowerCase();}
 function setVideoKey(k){currentVideoKey=normKey(k);resumePromptShown=false;}
@@ -2006,7 +1984,7 @@ function saveResume(){
   else resumePos[currentVideoKey]=t;
   LS.set('pvp-resume',JSON.stringify(resumePos));
 }
-function maybeSaveResume(){const now=Date.now();if(now-lastSaveAt<5000)return;lastSaveAt=now;saveResume();}
+function maybeSaveResume(){const now=Date.now();if(now-lastSaveAt<5000)return;if(resumeToast&&resumeToast.classList.contains('show'))return;lastSaveAt=now;saveResume();}
 function findResumeTime(){
   let t=resumePos[currentVideoKey],key=currentVideoKey;
   if(isFinite(t))return {t:t,key:key};
@@ -2082,30 +2060,6 @@ function restorePlaylist(){
     renderPlList();
   }catch(e){}
 }
-function updateCapsPopup(){
-  if(!capsPopupOpen)return;
-  const c=document.getElementById('caps-cap'),s=document.getElementById('caps-sub');
-  if(!c||!s)return;
-  const ct=lastCapText||'';
-  c.textContent=ct||'No live caption';
-  c.classList.toggle('empty',!ct);
-  const st=lastSubText||'';
-  s.textContent=st||'No subtitle';
-  s.classList.toggle('empty',!st);
-}
-function setCapsPopup(open){
-  capsPopupOpen=!!open;
-  if(capsPopup)capsPopup.classList.toggle('show',capsPopupOpen);
-  const ccst=document.getElementById('cc-popup-state');
-  if(ccst){ccst.textContent=capsPopupOpen?'ON':'OFF';ccst.classList.toggle('on',capsPopupOpen);}
-  if(capsPopupOpen)updateCapsPopup();
-}
-function syncRemember(){
-  if(!rememberBtn)return;
-  rememberBtn.textContent=rememberSettings?'ON':'OFF';
-  rememberBtn.classList.toggle('on',rememberSettings);
-  rememberBtn.setAttribute('aria-pressed',rememberSettings?'true':'false');
-}
 function restoreVolume(){if(!rememberSettings)return 1;const x=parseFloat(LS.get('pvp-volume','1'));return isFinite(x)?Math.max(0,Math.min(2,x)):1;}
 function restoreSpeed(){if(!rememberSettings)return 1;const x=parseFloat(LS.get('pvp-speed','1'));return isFinite(x)&&x>0?x:1;}
 function stepSpeed(dir){
@@ -2117,18 +2071,6 @@ function stepSpeed(dir){
   applySpeed(list[i]);
 }
 // --- wiring for the new controls ---
-const capsClose=document.getElementById('caps-close');
-if(capsClose){capsClose.onclick=e=>{e.stopPropagation();setCapsPopup(false);};}
-const ccPopupRow=document.getElementById('cc-popup');
-if(ccPopupRow){ccPopupRow.onclick=e=>{e.stopPropagation();setCapsPopup(!capsPopupOpen);ccmenu.hidden=true;};}
-if(rememberBtn){rememberBtn.onclick=e=>{
-  e.stopPropagation();
-  rememberSettings=!rememberSettings;
-  LS.set('pvp-remember-settings',rememberSettings?'1':'0');
-  syncRemember();
-  if(rememberSettings){LS.set('pvp-speed',speed);LS.set('pvp-volume',vol.value);}
-  else{LS.set('pvp-speed','');LS.set('pvp-volume','');}
-};}
 const resumeGo=document.getElementById('resume-go'),resumeClose=document.getElementById('resume-close');
 function closeResumePrompt(){hideResumePrompt();}
 if(resumeGo){resumeGo.onclick=()=>{hideResumePrompt();try{v.currentTime=resumeAt||0;}catch(e){}if(v.paused)v.play().catch(()=>{});};}
@@ -2256,7 +2198,7 @@ document.getElementById('upd-later').onclick=()=>{closeUpdatePopup();};
 document.getElementById('upd-install').onclick=()=>{startInstall();};
 updBackdrop.onclick=()=>{closeUpdatePopup();};
 
-showCtl();applyVolume(restoreVolume());applySpeed(restoreSpeed());hudReady=true;renderSubtitleMenu();renderAudioMenu();syncAutoplay();syncSortBtn();syncRemember();renderTitlebar();updateCcActive();restorePlaylist();renderRecentFolders();postMsg({type:'live-captions-init'});setTimeout(checkUpdate,1200);
+showCtl();applyVolume(restoreVolume());applySpeed(restoreSpeed());hudReady=true;renderSubtitleMenu();renderAudioMenu();syncAutoplay();syncSortBtn();renderTitlebar();updateCcActive();restorePlaylist();renderRecentFolders();postMsg({type:'live-captions-init'});setTimeout(checkUpdate,1200);
 let rc=0;document.addEventListener("contextmenu",e=>{e.preventDefault();const n=Date.now();if(n-rc<400){if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage("fullscreen");setFs(!isFs);rc=0;}else{rc=n;setTimeout(()=>rc=0,400);}});
 const p=new URLSearchParams(location.search);if(p.get("src")){try{let s=p.get("src");if(/^[a-zA-Z]:[\\\\/]/.test(s))s="file:///"+s.replace(/\\\\/g,"/").replace(/ /g,"%20");v.src=s;v.play();setVideoName(p.get("src"));}catch(e){}}
 </script></body></html>"####;

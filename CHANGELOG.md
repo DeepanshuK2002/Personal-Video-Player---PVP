@@ -2,6 +2,30 @@
 
 All notable releases of PVP+. Newest first.
 
+## PVP+ v0.8.1
+
+Small polish pass on the menus and style controls.
+
+### Changed
+
+- **Speed presets trimmed in Settings** — the speed buttons now show only `0.5×`, `1×`, `1.5×`, `1.7×` and `2×`. The `[` / `]` shortcuts still step through the full range up to `5×`, exactly as before.
+- **Style popup simplified** — only the **Remember this style** checkbox remains; the separate *Remember settings* toggle is gone.
+- **Caption popup removed** — the *Caption + subtitle popup* row is gone from the CC menu (and with it the popup itself).
+- **Recent playlists separator** moved above *Add video*, so the playlist section and the video selection buttons are clearly separated.
+- **Sort menu text** is now white like the other menu entries, with the selected option highlighted in the accent color.
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.1-win-x64.zip` — both in one archive
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+
+**Full changelog**: https://github.com/DeepanshuK2002/Personal-Video-Player---PVP/compare/v0.8.0...v0.8.1
+
 ## PVP+ v0.8.0
 
 Style and resume controls that stay out of your way.
