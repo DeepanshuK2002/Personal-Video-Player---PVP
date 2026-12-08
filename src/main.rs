@@ -403,7 +403,8 @@ body:not(.fs) .dnd{top:32px}
 .pl-head-btns{display:flex;gap:2px}
 .pl-sort-wrap{position:relative;display:flex}
 .pl-sort-menu{position:absolute;top:calc(100% + 6px);right:0;background:#222;border:1px solid #383838;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.6);z-index:60;min-width:170px;padding:5px}
-.pl-sort-menu .om-item{padding:7px 10px;font-size:12.5px;color:#fff}
+.pl-sort-menu .om-item{padding:7px 10px;font-size:12.5px;color:#ddd}
+.pl-sort-menu .om-item span{color:inherit}
 .pl-sort-menu .om-item.active{background:rgba(116,192,252,.15);color:rgb(116,192,252)}
 .pl-sort-sep{height:1px;background:rgba(255,255,255,.12);margin:5px 8px}
 .pl-head span{font-size:11px;text-transform:uppercase;color:#888;letter-spacing:.5px}

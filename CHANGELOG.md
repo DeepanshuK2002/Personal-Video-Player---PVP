@@ -2,6 +2,24 @@
 
 All notable releases of PVP+. Newest first.
 
+## PVP+ v0.8.3
+
+### Fixed
+
+- **Readable sort menu** — the *Sort By* options in the playlist header were washed-out gray (the header's label style leaked onto them). Option text now matches the playlist's own text color, and the selected option keeps its accent highlight.
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.3-win-x64.zip` — both in one archive
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+
+**Full changelog**: https://github.com/DeepanshuK2002/Personal-Video-Player---PVP/compare/v0.8.2...v0.8.3
+
 ## PVP+ v0.8.2
 
 ### Fixed
