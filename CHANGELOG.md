@@ -2,6 +2,30 @@
 
 All notable releases of PVP+. Newest first.
 
+## PVP+ v0.8.15
+
+### Fixed
+
+- **Speed now survives the next playlist video** — when a video finished and the next one in the playlist started (or a file was re-opened), playback could drop back to `1x` while the player still showed the selected `1.5x`. The chosen speed is re-applied as soon as the new video's metadata is ready and again when playback starts, so it carries over automatically.
+
+### Changed
+
+- **Finish estimate lives only in the speed dropdown again** — the always-on-screen chip has been removed.
+- **Plain-language time** — the estimate now reads `Ends in 1 hr 32 min` in a slightly faded accent colour (`rgba(116,192,252,.78)` — softer than the prime colour but still clearly visible), with the exact timestamp underneath: `exact 01:32:00 · full video 02:00:00 at 2.0x`.
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.15-win-x64.zip` — both in one archive
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+- Live Captions requires Windows 11 22H2 or later.
+
+**Full changelog**: https://github.com/DeepanshuK2002/Personal-Video-Player---PVP/compare/v0.8.14...v0.8.15
+
 ## PVP+ v0.8.14
 
 ### Changed
