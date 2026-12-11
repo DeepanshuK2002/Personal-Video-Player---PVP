@@ -22,7 +22,7 @@ const HTML: &str = r####"<!DOCTYPE html>
 body{background:#000;color:#fff;font-family:system-ui,sans-serif;height:100vh;overflow:hidden;position:relative}
 #v{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 body:not(.fs) #v{top:32px}
-.controls{position:absolute;left:0;right:0;bottom:0;padding:12px;background:linear-gradient(transparent,rgba(0,0,0,0.85));transition:opacity 0.3s;opacity:1;z-index:10}
+.controls{position:absolute;left:0;right:0;bottom:0;padding:12px;background:linear-gradient(transparent,rgba(0,0,0,0.85));transition:opacity 0.3s;opacity:1}
 .controls.hide{opacity:0;pointer-events:none}
 .row{display:flex;align-items:center;gap:10px}
 button,label{background:transparent;border:none;color:#fff;cursor:pointer;display:flex;align-items:center;padding:4px}

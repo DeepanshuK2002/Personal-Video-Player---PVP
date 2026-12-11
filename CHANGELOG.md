@@ -2,6 +2,23 @@
 
 All notable releases of PVP+. Newest first.
 
+## PVP+ v0.8.18
+
+### Fixed
+
+- **Dropdown menus now render above the subtitle background layer.** The settings panel, playback-speed dropdown, captions menu, open-video menu and playlist menu all stack on top of subtitles (matching the timeline hover preview), so an open menu is never covered by subtitle text or its background box.
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.18-win-x64.zip` — both in one archive
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+- Live Captions requires Windows 11 22H2 or later.
+
 ## PVP+ v0.8.17
 
 ### Changed
