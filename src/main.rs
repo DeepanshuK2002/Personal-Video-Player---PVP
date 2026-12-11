@@ -71,8 +71,9 @@ button svg, label svg{width:20px;height:20px;fill:#fff}
 .spd-est{margin-top:9px;padding-top:9px;border-top:1px solid #383838;font-size:12px}
 .spd-est-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .spd-est-row span{color:#8b949e}
-.spd-est-row b{color:rgba(116,192,252,.78);font-size:15px;font-weight:600}
-.spd-est-sub{margin-top:2px;text-align:right;color:#8b949e;font-size:11.5px;font-variant-numeric:tabular-nums}
+.spd-est-row b{color:rgb(116,192,252);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.spd-est-sub{margin-top:2px;text-align:right;color:rgba(116,192,252,.75);font-size:12px}
+.spd-est-len{margin-top:2px;text-align:right;color:#8b949e;font-size:11.5px;font-variant-numeric:tabular-nums}
 .pl-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.78);color:#fff;padding:14px 22px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .6s;pointer-events:none;z-index:30;white-space:nowrap}
 .pl-toast.show{opacity:1}
 .volind{position:fixed;top:44px;right:12px;background:rgba(0,0,0,.6);color:#fff;padding:8px 14px;border-radius:8px;font-size:22px;font-weight:600;opacity:0;transition:opacity .4s;pointer-events:none;z-index:20}
@@ -711,6 +712,7 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
     <div class="spd-est" id="spd-est" hidden>
       <div class="spd-est-row"><span>Ends in</span><b id="spd-est-end">--:--:--</b></div>
       <div class="spd-est-sub" id="spd-est-sub"></div>
+      <div class="spd-est-len" id="spd-est-len"></div>
     </div>
   </div>
 </div>
@@ -843,6 +845,7 @@ const spdSliderVal=document.getElementById("spd-slider-val");
 const spdEst=document.getElementById("spd-est");
 const spdEstEnd=document.getElementById("spd-est-end");
 const spdEstSub=document.getElementById("spd-est-sub");
+const spdEstLen=document.getElementById("spd-est-len");
 
 const resumeToast=document.getElementById("resume-toast");
 const subtitleMenu=document.getElementById("subtitle-menu");
@@ -990,9 +993,9 @@ function humanTime(sec){
   if(m)return s?m+' min '+s+' sec':m+' min';
   return s+' sec';
 }
-// Real-time finish estimate for the speed dropdown: how long the video has
-// left, in plain language (a 2:00:00 video at 2.0x ends in "1 hr"), with the
-// exact timestamp underneath.
+// Real-time finish estimate for the speed dropdown: the timestamp the video
+// ends at (prime colour), the plain-language wait under it (faded prime), and
+// the actual video length below that.
 function updateSpdEstimate(){
   if(!spdEst)return;
   const d=v.duration;
@@ -1001,8 +1004,9 @@ function updateSpdEstimate(){
   spdEst.hidden=!showEst;
   if(!showEst)return;
   const left=Math.max(0,d-v.currentTime);
-  spdEstEnd.textContent=humanTime(left/speed);
-  spdEstSub.textContent='exact '+fmt(left/speed)+' · full video '+fmt(d/speed)+' at '+speed.toFixed(1)+'x';
+  spdEstEnd.textContent=fmt(left/speed);
+  spdEstSub.textContent='in '+humanTime(left/speed)+' at '+speed.toFixed(1)+'x speed';
+  spdEstLen.textContent='Video length '+fmt(d);
 }
 v.addEventListener('loadedmetadata',()=>updateSpdEstimate());
 // A brand-new source (the next playlist video, a re-opened file) can come up
