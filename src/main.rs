@@ -58,6 +58,11 @@ button svg, label svg{width:20px;height:20px;fill:#fff}
 #spd{font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);line-height:1;padding:5px 10px;border-radius:999px;cursor:pointer;user-select:none;white-space:nowrap;min-width:54px;text-align:center;transition:background .15s,color .15s,border-color .15s}
 #spd:hover{background:rgba(116,192,252,.22);color:rgb(116,192,252);border-color:rgba(116,192,252,.55)}
 #spd.active{background:rgba(116,192,252,.28);color:rgb(116,192,252);border-color:rgb(116,192,252)}
+/* Persistent finish estimate chip: lives outside the control bar so it stays
+   visible even when the bar auto-hides or the speed dropdown is closed. */
+#spd-est-pill{position:fixed;right:12px;bottom:70px;z-index:11;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.14);color:#8b949e;font-size:12px;padding:4px 10px;border-radius:999px;user-select:none;white-space:nowrap;backdrop-filter:blur(3px);transition:opacity .15s}
+#spd-est-pill b{color:rgb(116,192,252);font-weight:600;font-variant-numeric:tabular-nums}
+#spd-est-pill i{font-style:normal;color:#9aa4ae}
 .spd-menu{position:fixed;width:216px;padding:10px;background:#222;border:1px solid #383838;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.6);z-index:56}
 .spd-menu h5{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#8b949e;margin-bottom:8px;font-weight:600}
 .spd-menu .speed-options{display:flex;flex-wrap:wrap;gap:4px}
@@ -714,6 +719,7 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
     </div>
   </div>
 </div>
+<span id="spd-est-pill" hidden></span>
 <div class="dnd" id="dnd">Drop video, folder or subtitle here</div>
 <div class="donate-modal" id="donate-modal">
   <div class="donate-card">
@@ -843,6 +849,7 @@ const spdSliderVal=document.getElementById("spd-slider-val");
 const spdEst=document.getElementById("spd-est");
 const spdEstEnd=document.getElementById("spd-est-end");
 const spdEstSub=document.getElementById("spd-est-sub");
+const spdPill=document.getElementById("spd-est-pill");
 
 const resumeToast=document.getElementById("resume-toast");
 const subtitleMenu=document.getElementById("subtitle-menu");
@@ -916,7 +923,7 @@ tl.onclick=e=>{const r=tl.getBoundingClientRect();if(v.duration)v.currentTime=(e
 const tlPrev=document.getElementById('tl-preview'),tlPrevV=document.getElementById('tl-prev-v'),tlPrevT=document.getElementById('tl-prev-t'),tlHandle=document.getElementById('tl-handle'),tlCursor=document.getElementById('tl-cursor');
 // The knob follows the played fill (progress), never the pointer.
 function syncTlHandle(){if(!tlHandle)return;const p=(v.duration&&isFinite(v.duration)&&v.duration>0)?Math.max(0,Math.min(1,v.currentTime/v.duration)):0;tlHandle.style.left=(p*100)+'%';}
-let tlPrevLastSeek=0;
+let tlPrevLastSeek=0,tlHover=false;
 function syncTlPrevSrc(){if(v.src&&tlPrevV.getAttribute('src')!==v.src){tlPrevV.src=v.src;tlPrevV.pause();}}
 v.addEventListener('loadstart',syncTlPrevSrc);
 v.addEventListener('loadedmetadata',syncTlPrevSrc);
@@ -938,7 +945,8 @@ tl.addEventListener('mousemove',e=>{
     try{tlPrevV.currentTime=t;}catch(err){}
   }
 });
-tl.addEventListener('mouseleave',()=>{tlPrev.hidden=true;});
+tl.addEventListener('mouseleave',()=>{tlPrev.hidden=true;tlHover=false;updateSpdEstimate();});
+tl.addEventListener('mouseenter',()=>{tlHover=true;updateSpdEstimate();});
 // Draggable seek handle: hover shows it, press-drag scrubs the video.
 let tlDragging=false;
 function tlSeekTo(clientX){
@@ -982,17 +990,41 @@ spd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopProp
 // Keep the dropdown open while picking a preset or dragging the slider.
 spdMenu.addEventListener('click',e=>e.stopPropagation());
 spdMenu.addEventListener('mousedown',e=>e.stopPropagation());
-// Real-time estimate, shown only inside the speed dropdown: when the video
-// actually finishes at the current speed (2:00:00 at 2.0x ends in 1:00:00).
-function updateSpdEstimate(){
-  if(!spdEst)return;
-  if(spdMenu.hidden){spdEst.hidden=true;return;}
-  const d=v.duration;
-  if(!d||!isFinite(d)||d<=0){spdEst.hidden=true;return;}
-  spdEst.hidden=false;
-  spdEstEnd.textContent=fmt(Math.max(0,d-v.currentTime)/speed);
-  spdEstSub.textContent='Full length at '+speed.toFixed(1)+'x: '+fmt(d/speed);
+// "1 hr 32 min" wording used by the finish estimate.
+function humanTime(sec){
+  sec=Math.max(0,Math.floor(sec));
+  const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+  if(h)return m?h+' hr '+m+' min':h+' hr';
+  if(m)return s?m+' min '+s+' sec':m+' min';
+  return s+' sec';
 }
+// Real-time estimate: when the video actually finishes at the current speed
+// (2:00:00 at 2.0x ends in 1:00:00). Shown in the speed dropdown and, always,
+// as a persistent chip on the player so closing the dropdown never hides it.
+function updateSpdEstimate(){
+  const d=v.duration;
+  const ok=!!(d&&isFinite(d)&&d>0)&&!v.ended;
+  const left=ok?Math.max(0,d-v.currentTime):0;
+  if(spdEst){
+    const showEst=ok&&!spdMenu.hidden;
+    spdEst.hidden=!showEst;
+    if(showEst){
+      spdEstEnd.textContent=fmt(left/speed);
+      spdEstSub.textContent=humanTime(left/speed)+' left at '+speed.toFixed(1)+'x · full video takes '+fmt(d/speed);
+    }
+  }
+  if(spdPill){
+    // Persistent chip: always there while a video is loaded, except while the
+    // timeline preview is up or the (more detailed) dropdown is open.
+    const showPill=ok&&!spdMenuOpen()&&!tlHover;
+    spdPill.hidden=!showPill;
+    if(showPill){
+      spdPill.innerHTML='Ends in <b>'+fmt(left/speed)+'</b> <i>&middot; '+humanTime(left/speed)+'</i>';
+      spdPill.title='At '+speed.toFixed(1)+'x the video ends in '+fmt(left/speed)+' ('+humanTime(left/speed)+') — full length at this speed '+fmt(d/speed);
+    }
+  }
+}
+v.addEventListener('loadedmetadata',()=>updateSpdEstimate());
 let audioCtx=null,gainNode=null,sourceNode=null;
 function ensureAudio(){if(audioCtx)return;try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();sourceNode=audioCtx.createMediaElementSource(v);gainNode=audioCtx.createGain();sourceNode.connect(gainNode);gainNode.connect(audioCtx.destination);}catch(e){audioCtx=null;}}
 function applyVolume(val){val=Math.max(0,Math.min(2,val));ensureAudio();if(gainNode)gainNode.gain.value=val;try{v.volume=Math.min(1,val);}catch(e){}vol.value=val;const pct=(val/2*100);vol.style.background="linear-gradient(to top, rgb(116,192,252) "+pct+"%, rgba(128,128,128,0.35) "+pct+"%)";const ind=document.getElementById("volind");ind.textContent=Math.round(val*100)+"%";spdind.classList.remove("show");clearTimeout(spdTimer);if(hudReady){ind.style.opacity=1;clearTimeout(volTimer);volTimer=setTimeout(()=>ind.style.opacity=0,900);}if(val>0){if(isMuted){isMuted=false;document.getElementById("volbtn").innerHTML=VOLUME;}prevVol=val;}else if(val===0){document.getElementById("volbtn").innerHTML=MUTE;isMuted=true;}document.getElementById("volbtn").classList.toggle("active",isMuted);if(liveCaptionsEnabled&&val<=0.05&&Date.now()-lcVolWarnAt>3000){lcVolWarnAt=Date.now();showPlToast(LC_VOL_WARN);}if(val>0.05)clearVolWarn();if(rememberSettings)LS.set('pvp-volume',val);}
@@ -1081,8 +1113,8 @@ document.addEventListener("click",e=>{if(suppressNextClick){suppressNextClick=fa
 
 // ===== Floating menus =====
 function closeAllMenus(){openmenu.hidden=true;ccmenu.hidden=true;plmenu.hidden=true;const sm=document.getElementById('sort-menu');if(sm)sm.hidden=true;closeSpdMenu();syncOpenBtn();}
-function closeSpdMenu(){if(!spdMenu)return;spdMenu.hidden=true;spd.classList.remove('active');spd.setAttribute('aria-expanded','false');}
-function openSpdMenu(){renderSpeedMenu();spdMenu.hidden=false;spd.classList.add('active');spd.setAttribute('aria-expanded','true');positionMenu(spdMenu,spd);clearTimeout(timer);}
+function closeSpdMenu(){if(!spdMenu)return;spdMenu.hidden=true;spd.classList.remove('active');spd.setAttribute('aria-expanded','false');updateSpdEstimate();}
+function openSpdMenu(){spdMenu.hidden=false;spd.classList.add('active');spd.setAttribute('aria-expanded','true');positionMenu(spdMenu,spd);clearTimeout(timer);renderSpeedMenu();}
 function syncOpenBtn(){document.getElementById("open").classList.toggle("active",!openmenu.hidden);}
 const donateModal=document.getElementById("donate-modal");
 function closeDonateModal(){donateModal.classList.remove("show");}
