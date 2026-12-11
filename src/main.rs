@@ -67,6 +67,12 @@ button svg, label svg{width:20px;height:20px;fill:#fff}
 .spd-menu .speed-slider-row{display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:9px;border-top:1px solid #383838}
 .spd-menu .speed-slider-row input[type="range"]{flex:1;min-width:0;accent-color:rgb(116,192,252)}
 .spd-menu .speed-slider-row span{font-size:12px;color:#aaa;min-width:42px;text-align:right}
+/* Real-time "when does it end at this speed" estimate — dropdown only */
+.spd-est{margin-top:9px;padding-top:9px;border-top:1px solid #383838;font-size:12px}
+.spd-est-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.spd-est-row span{color:#8b949e}
+.spd-est-row b{color:rgb(116,192,252);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.spd-est-sub{margin-top:2px;text-align:right;color:#8b949e;font-size:11.5px;font-variant-numeric:tabular-nums}
 .pl-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.78);color:#fff;padding:14px 22px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .6s;pointer-events:none;z-index:30;white-space:nowrap}
 .pl-toast.show{opacity:1}
 .volind{position:fixed;top:44px;right:12px;background:rgba(0,0,0,.6);color:#fff;padding:8px 14px;border-radius:8px;font-size:22px;font-weight:600;opacity:0;transition:opacity .4s;pointer-events:none;z-index:20}
@@ -702,6 +708,10 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
       <input type="range" id="spd-slider" min="0.5" max="5" step="0.1" value="1" aria-label="Playback speed">
       <span id="spd-slider-val">1.0x</span>
     </div>
+    <div class="spd-est" id="spd-est" hidden>
+      <div class="spd-est-row"><span>Ends in</span><b id="spd-est-end">--:--:--</b></div>
+      <div class="spd-est-sub" id="spd-est-sub"></div>
+    </div>
   </div>
 </div>
 <div class="dnd" id="dnd">Drop video, folder or subtitle here</div>
@@ -830,6 +840,9 @@ const spdMenu=document.getElementById("spd-menu");
 const spdPresets=document.getElementById("spd-presets");
 const spdSlider=document.getElementById("spd-slider");
 const spdSliderVal=document.getElementById("spd-slider-val");
+const spdEst=document.getElementById("spd-est");
+const spdEstEnd=document.getElementById("spd-est-end");
+const spdEstSub=document.getElementById("spd-est-sub");
 
 const resumeToast=document.getElementById("resume-toast");
 const subtitleMenu=document.getElementById("subtitle-menu");
@@ -870,7 +883,7 @@ let liveCaptionsLanguage='en-US';
 let liveCaptionsEnabled=false;
 let lcAvailable=true, lcUnavailableReason='', lcState='closed', lcRestarting=false;
 function fmt(s){if(!isFinite(s))return "00:00:00";s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0");}
-function upd(){if(v.duration){fill.style.width=(v.currentTime/v.duration*100)+"%";cur.textContent=fmt(v.currentTime);end.textContent=showRemaining?"-"+fmt(v.duration-v.currentTime):fmt(v.duration);}syncTlHandle();renderSubOverlay();maybeSaveResume();if(currentVideoKey.indexOf('pl:')===0&&playlist.length&&plIdx>=0&&isFinite(v.duration)&&v.duration>0){const thr=Math.min(120,v.duration*0.25);if(v.duration-v.currentTime<=thr){const it=playlist[plIdx];if(it&&!completedMap[plKey(it.name)])markCompleted(it.name);}}}
+function upd(){if(v.duration){fill.style.width=(v.currentTime/v.duration*100)+"%";cur.textContent=fmt(v.currentTime);end.textContent=showRemaining?"-"+fmt(v.duration-v.currentTime):fmt(v.duration);}syncTlHandle();updateSpdEstimate();renderSubOverlay();maybeSaveResume();if(currentVideoKey.indexOf('pl:')===0&&playlist.length&&plIdx>=0&&isFinite(v.duration)&&v.duration>0){const thr=Math.min(120,v.duration*0.25);if(v.duration-v.currentTime<=thr){const it=playlist[plIdx];if(it&&!completedMap[plKey(it.name)])markCompleted(it.name);}}}
 function toggle(){v.paused?v.play():v.pause();}
 function spdMenuOpen(){return !!(spdMenu&&!spdMenu.hidden);}
 function showCtl(){ctl.classList.remove("hide");clearTimeout(timer);if(!v.paused&&!spdMenuOpen())timer=setTimeout(()=>ctl.classList.add("hide"),3000);}
@@ -940,7 +953,7 @@ window.addEventListener('mousemove',e=>{if(tlDragging)tlSeekTo(e.clientX);});
 window.addEventListener('mouseup',()=>{if(tlDragging){tlDragging=false;tl.classList.remove('dragging');}});
 end.onclick=()=>{showRemaining=!showRemaining;if(v.duration)upd();}
 const SPEEDS=[0.5,0.7,1,1.3,1.5,1.6,1.7,1.8,1.9,2,2.2,2.5,3,3.5,4,4.5,5];
-const SPEED_PRESETS=[0.5,1,1.5,1.7,2];
+const SPEED_PRESETS=[0.5,1,1.5,1.6,1.7,1.8,1.9,2];
 function applySpeed(val){val=Number(val);if(!isFinite(val)||val<=0)val=1;val=Math.max(0.1,Math.min(5,val));const idx=SPEEDS.reduce((b,cur,i)=>Math.abs(cur-val)<Math.abs(SPEEDS[b]-val)?i:b,0);speed=Math.abs(SPEEDS[idx]-val)<0.001?SPEEDS[idx]:val;v.playbackRate=speed;spd.textContent=speed.toFixed(1)+'x';const vi=document.getElementById("volind");if(hudReady){vi.style.opacity=0;clearTimeout(volTimer);}spdind.textContent=speed.toFixed(1)+'x';if(hudReady)spdind.classList.add("show");clearTimeout(spdTimer);spdTimer=setTimeout(()=>spdind.classList.remove("show"),900);renderSpeedMenu();if(rememberSettings)LS.set('pvp-speed',speed);}
 function renderSpeedMenu(){
   [speedmenu,spdPresets].forEach(box=>{
@@ -960,6 +973,7 @@ function renderSpeedMenu(){
   if(speedSliderVal)speedSliderVal.textContent=shown;
   if(spdSlider)spdSlider.value=Math.max(0.5,Math.min(5,speed));
   if(spdSliderVal)spdSliderVal.textContent=shown;
+  updateSpdEstimate();
 }
 // Timeline speed chip: clicking it opens the "more options" dropdown
 // (same presets as the settings + the speed slider).
@@ -968,6 +982,17 @@ spd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopProp
 // Keep the dropdown open while picking a preset or dragging the slider.
 spdMenu.addEventListener('click',e=>e.stopPropagation());
 spdMenu.addEventListener('mousedown',e=>e.stopPropagation());
+// Real-time estimate, shown only inside the speed dropdown: when the video
+// actually finishes at the current speed (2:00:00 at 2.0x ends in 1:00:00).
+function updateSpdEstimate(){
+  if(!spdEst)return;
+  if(spdMenu.hidden){spdEst.hidden=true;return;}
+  const d=v.duration;
+  if(!d||!isFinite(d)||d<=0){spdEst.hidden=true;return;}
+  spdEst.hidden=false;
+  spdEstEnd.textContent=fmt(Math.max(0,d-v.currentTime)/speed);
+  spdEstSub.textContent='Full length at '+speed.toFixed(1)+'x: '+fmt(d/speed);
+}
 let audioCtx=null,gainNode=null,sourceNode=null;
 function ensureAudio(){if(audioCtx)return;try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();sourceNode=audioCtx.createMediaElementSource(v);gainNode=audioCtx.createGain();sourceNode.connect(gainNode);gainNode.connect(audioCtx.destination);}catch(e){audioCtx=null;}}
 function applyVolume(val){val=Math.max(0,Math.min(2,val));ensureAudio();if(gainNode)gainNode.gain.value=val;try{v.volume=Math.min(1,val);}catch(e){}vol.value=val;const pct=(val/2*100);vol.style.background="linear-gradient(to top, rgb(116,192,252) "+pct+"%, rgba(128,128,128,0.35) "+pct+"%)";const ind=document.getElementById("volind");ind.textContent=Math.round(val*100)+"%";spdind.classList.remove("show");clearTimeout(spdTimer);if(hudReady){ind.style.opacity=1;clearTimeout(volTimer);volTimer=setTimeout(()=>ind.style.opacity=0,900);}if(val>0){if(isMuted){isMuted=false;document.getElementById("volbtn").innerHTML=VOLUME;}prevVol=val;}else if(val===0){document.getElementById("volbtn").innerHTML=MUTE;isMuted=true;}document.getElementById("volbtn").classList.toggle("active",isMuted);if(liveCaptionsEnabled&&val<=0.05&&Date.now()-lcVolWarnAt>3000){lcVolWarnAt=Date.now();showPlToast(LC_VOL_WARN);}if(val>0.05)clearVolWarn();if(rememberSettings)LS.set('pvp-volume',val);}

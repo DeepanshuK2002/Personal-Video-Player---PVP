@@ -2,6 +2,26 @@
 
 All notable releases of PVP+. Newest first.
 
+## PVP+ v0.8.13
+
+### Changed
+
+- **More speed presets** — `1.6x`, `1.8x` and `1.9x` were added to the speed presets, so the list is now `0.5x, 1x, 1.5x, 1.6x, 1.7x, 1.8x, 1.9x, 2x` in the timeline speed dropdown (and the matching Settings list).
+- **Real-time finish estimate in the speed dropdown** — under the speed slider the dropdown now shows **Ends in** with a live countdown of the real-world time left until the video finishes at the current speed (a 2:00:00 video at `2.0x` ends in `1:00:00`), plus the full length at that speed. It ticks while playing and refreshes whenever the speed changes. This estimate lives only in the timeline speed dropdown — nowhere else.
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.13-win-x64.zip` — both in one archive
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+- Live Captions requires Windows 11 22H2 or later.
+
+**Full changelog**: https://github.com/DeepanshuK2002/Personal-Video-Player---PVP/compare/v0.8.12...v0.8.13
+
 ## PVP+ v0.8.12
 
 ### Changed
