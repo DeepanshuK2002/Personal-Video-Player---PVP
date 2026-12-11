@@ -2,6 +2,28 @@
 
 All notable releases of PVP+. Newest first.
 
+## PVP+ v0.8.12
+
+### Changed
+
+- **Speed is always visible** — the timeline now shows the playback speed chip (e.g. `1.0x`) at all times, including normal speed, instead of only when it differs from 1x.
+- **Speed dropdown on the timeline** — clicking the speed chip opens a "more options" popup right above the controls with the same speed presets as the Settings menu plus the speed slider, so speed can be changed without opening Settings. Picking a preset or dragging the slider applies instantly and the active preset stays highlighted; click the chip again or press `Esc` to close it.
+- **Timeline knob follows the progress** — the circular handle stays glued to the end of the played fill (the progress), never jumping to the mouse.
+- **Hover position line** — hovering the timeline now shows a thin vertical line exactly where the pointer is, while the preview thumbnail still follows the cursor.
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.12-win-x64.zip` — both in one archive
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+- Live Captions requires Windows 11 22H2 or later.
+
+**Full changelog**: https://github.com/DeepanshuK2002/Personal-Video-Player---PVP/compare/v0.8.11...v0.8.12
+
 ## PVP+ v0.8.11
 
 ### Changed

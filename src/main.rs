@@ -54,6 +54,19 @@ button svg, label svg{width:20px;height:20px;fill:#fff}
 .brandmark .settings-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:17px;height:17px;opacity:0;transition:opacity 0.2s;stroke:#fff;fill:none;pointer-events:none}
 .spdind{position:fixed;top:44px;right:12px;background:rgba(0,0,0,.6);color:#fff;padding:8px 14px;border-radius:8px;font-size:22px;font-weight:600;opacity:0;transition:opacity .4s;pointer-events:none;z-index:21;white-space:nowrap}
 .spdind.show{opacity:1}
+/* Timeline speed chip + its "more options" dropdown */
+#spd{font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);line-height:1;padding:5px 10px;border-radius:999px;cursor:pointer;user-select:none;white-space:nowrap;min-width:54px;text-align:center;transition:background .15s,color .15s,border-color .15s}
+#spd:hover{background:rgba(116,192,252,.22);color:rgb(116,192,252);border-color:rgba(116,192,252,.55)}
+#spd.active{background:rgba(116,192,252,.28);color:rgb(116,192,252);border-color:rgb(116,192,252)}
+.spd-menu{position:fixed;width:216px;padding:10px;background:#222;border:1px solid #383838;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.6);z-index:56}
+.spd-menu h5{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#8b949e;margin-bottom:8px;font-weight:600}
+.spd-menu .speed-options{display:flex;flex-wrap:wrap;gap:4px}
+.spd-menu .speed-options button{width:auto;padding:4px 10px;font-size:12px;background:#333;color:#eee;border:1px solid #444;border-radius:3px;cursor:pointer;font-family:inherit;transition:background .15s,color .15s,border-color .15s}
+.spd-menu .speed-options button:hover{background:#444}
+.spd-menu .speed-options button.active{background:rgb(116,192,252);color:#000;border-color:rgb(116,192,252)}
+.spd-menu .speed-slider-row{display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:9px;border-top:1px solid #383838}
+.spd-menu .speed-slider-row input[type="range"]{flex:1;min-width:0;accent-color:rgb(116,192,252)}
+.spd-menu .speed-slider-row span{font-size:12px;color:#aaa;min-width:42px;text-align:right}
 .pl-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.78);color:#fff;padding:14px 22px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .6s;pointer-events:none;z-index:30;white-space:nowrap}
 .pl-toast.show{opacity:1}
 .volind{position:fixed;top:44px;right:12px;background:rgba(0,0,0,.6);color:#fff;padding:8px 14px;border-radius:8px;font-size:22px;font-weight:600;opacity:0;transition:opacity .4s;pointer-events:none;z-index:20}
@@ -535,8 +548,11 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
 .om-recent-item svg{stroke:#9ab}
 
 /* Hover / drag seek handle for the progress bar */
-#tl-handle{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid rgb(116,192,252);transform:translate(-50%,-50%) scale(.55);pointer-events:none;opacity:0;transition:opacity .12s,transform .12s;box-shadow:0 1px 5px rgba(0,0,0,.55);z-index:3}
-#tl:hover #tl-handle,#tl.dragging #tl-handle{opacity:1;transform:translate(-50%,-50%) scale(1)}
+/* The knob stays glued to the played fill; the hover line marks the pointer. */
+#tl-handle{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid rgb(116,192,252);transform:translate(-50%,-50%) scale(.7);pointer-events:none;opacity:1;transition:opacity .12s,transform .12s;box-shadow:0 1px 5px rgba(0,0,0,.55);z-index:3}
+#tl:hover #tl-handle,#tl.dragging #tl-handle{transform:translate(-50%,-50%) scale(1)}
+#tl-cursor{position:absolute;top:-5px;bottom:-5px;width:2px;background:rgba(255,255,255,.8);border-radius:2px;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .1s;box-shadow:0 0 5px rgba(0,0,0,.65);z-index:4}
+#tl:hover #tl-cursor,#tl.dragging #tl-cursor{opacity:1}
 
 </style></head><body>
 <div id="titlebar">
@@ -665,9 +681,9 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
     </div>
     <button id="play"></button>
     <span class="time" id="cur">00:00:00</span>
-    <div id="tl"><div id="fill"></div><div id="tl-handle"></div></div>
+    <div id="tl"><div id="fill"></div><div id="tl-cursor"></div><div id="tl-handle"></div></div>
     <span class="time" id="end">00:00:00</span>
-    <span id="spd"></span>
+    <span id="spd" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" title="Playback speed">1.0x</span>
     <div class="volwrap">
       <button id="volbtn"></button>
       <input type="range" class="vol" id="vol" min="0" max="2" step="0.01" value="1">
@@ -678,6 +694,14 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
     <button class="ccbtn" id="ccbtn" title="Subtitles"></button>
     <button id="open" title="Open"></button>
     <button id="fsbtn"></button>
+  </div>
+  <div class="spd-menu" id="spd-menu" hidden>
+    <h5>Playback speed</h5>
+    <div class="speed-options" id="spd-presets"></div>
+    <div class="speed-slider-row">
+      <input type="range" id="spd-slider" min="0.5" max="5" step="0.1" value="1" aria-label="Playback speed">
+      <span id="spd-slider-val">1.0x</span>
+    </div>
   </div>
 </div>
 <div class="dnd" id="dnd">Drop video, folder or subtitle here</div>
@@ -802,6 +826,10 @@ const ctl=document.getElementById("ctl");
 const speedmenu=document.getElementById("speedmenu");
 const speedSlider=document.getElementById("speed-slider");
 const speedSliderVal=document.getElementById("speed-slider-val");
+const spdMenu=document.getElementById("spd-menu");
+const spdPresets=document.getElementById("spd-presets");
+const spdSlider=document.getElementById("spd-slider");
+const spdSliderVal=document.getElementById("spd-slider-val");
 
 const resumeToast=document.getElementById("resume-toast");
 const subtitleMenu=document.getElementById("subtitle-menu");
@@ -842,9 +870,10 @@ let liveCaptionsLanguage='en-US';
 let liveCaptionsEnabled=false;
 let lcAvailable=true, lcUnavailableReason='', lcState='closed', lcRestarting=false;
 function fmt(s){if(!isFinite(s))return "00:00:00";s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0");}
-function upd(){if(v.duration){fill.style.width=(v.currentTime/v.duration*100)+"%";cur.textContent=fmt(v.currentTime);end.textContent=showRemaining?"-"+fmt(v.duration-v.currentTime):fmt(v.duration);}renderSubOverlay();maybeSaveResume();if(currentVideoKey.indexOf('pl:')===0&&playlist.length&&plIdx>=0&&isFinite(v.duration)&&v.duration>0){const thr=Math.min(120,v.duration*0.25);if(v.duration-v.currentTime<=thr){const it=playlist[plIdx];if(it&&!completedMap[plKey(it.name)])markCompleted(it.name);}}}
+function upd(){if(v.duration){fill.style.width=(v.currentTime/v.duration*100)+"%";cur.textContent=fmt(v.currentTime);end.textContent=showRemaining?"-"+fmt(v.duration-v.currentTime):fmt(v.duration);}syncTlHandle();renderSubOverlay();maybeSaveResume();if(currentVideoKey.indexOf('pl:')===0&&playlist.length&&plIdx>=0&&isFinite(v.duration)&&v.duration>0){const thr=Math.min(120,v.duration*0.25);if(v.duration-v.currentTime<=thr){const it=playlist[plIdx];if(it&&!completedMap[plKey(it.name)])markCompleted(it.name);}}}
 function toggle(){v.paused?v.play():v.pause();}
-function showCtl(){ctl.classList.remove("hide");clearTimeout(timer);if(!v.paused)timer=setTimeout(()=>ctl.classList.add("hide"),3000);}
+function spdMenuOpen(){return !!(spdMenu&&!spdMenu.hidden);}
+function showCtl(){ctl.classList.remove("hide");clearTimeout(timer);if(!v.paused&&!spdMenuOpen())timer=setTimeout(()=>ctl.classList.add("hide"),3000);}
 function renderTitlebar(){
   const t=document.getElementById('tb-title'),d=document.getElementById('tb-divider');
   if(!t||!d)return;
@@ -871,7 +900,9 @@ function setTitleError(msg){tbErr=msg;renderTitlebar();}
 play.innerHTML=PLAY;document.getElementById("open").innerHTML=FOLDER;document.getElementById("volbtn").innerHTML=VOLUME;fsbtn.innerHTML=FS;ccbtn.innerHTML=CC;
 play.onclick=toggle;v.onclick=toggle;v.onplay=()=>{play.innerHTML=PAUSE;ensureAudio();if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();};v.onpause=()=>{play.innerHTML=PLAY;saveResume();};v.ontimeupdate=upd;
 tl.onclick=e=>{const r=tl.getBoundingClientRect();if(v.duration)v.currentTime=(e.clientX-r.left)/r.width*v.duration;};
-const tlPrev=document.getElementById('tl-preview'),tlPrevV=document.getElementById('tl-prev-v'),tlPrevT=document.getElementById('tl-prev-t'),tlHandle=document.getElementById('tl-handle');
+const tlPrev=document.getElementById('tl-preview'),tlPrevV=document.getElementById('tl-prev-v'),tlPrevT=document.getElementById('tl-prev-t'),tlHandle=document.getElementById('tl-handle'),tlCursor=document.getElementById('tl-cursor');
+// The knob follows the played fill (progress), never the pointer.
+function syncTlHandle(){if(!tlHandle)return;const p=(v.duration&&isFinite(v.duration)&&v.duration>0)?Math.max(0,Math.min(1,v.currentTime/v.duration)):0;tlHandle.style.left=(p*100)+'%';}
 let tlPrevLastSeek=0;
 function syncTlPrevSrc(){if(v.src&&tlPrevV.getAttribute('src')!==v.src){tlPrevV.src=v.src;tlPrevV.pause();}}
 v.addEventListener('loadstart',syncTlPrevSrc);
@@ -881,7 +912,7 @@ tl.addEventListener('mousemove',e=>{
   if(!v.duration||!isFinite(v.duration)){tlPrev.hidden=true;return;}
   const r=tl.getBoundingClientRect();
   const f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
-  if(tlHandle)tlHandle.style.left=(f*100)+'%';
+  if(tlCursor)tlCursor.style.left=(f*100)+'%';
   const t=f*v.duration;
   tlPrev.hidden=false;
   tlPrevT.textContent=fmt(t);
@@ -900,8 +931,9 @@ let tlDragging=false;
 function tlSeekTo(clientX){
   const r=tl.getBoundingClientRect();
   const f=Math.max(0,Math.min(1,(clientX-r.left)/r.width));
-  if(tlHandle)tlHandle.style.left=(f*100)+'%';
+  if(tlCursor)tlCursor.style.left=(f*100)+'%';
   if(v.duration)v.currentTime=f*v.duration;
+  syncTlHandle();
 }
 tl.addEventListener('mousedown',e=>{if(!v.duration)return;tlDragging=true;tl.classList.add('dragging');tlSeekTo(e.clientX);e.preventDefault();});
 window.addEventListener('mousemove',e=>{if(tlDragging)tlSeekTo(e.clientX);});
@@ -909,20 +941,33 @@ window.addEventListener('mouseup',()=>{if(tlDragging){tlDragging=false;tl.classL
 end.onclick=()=>{showRemaining=!showRemaining;if(v.duration)upd();}
 const SPEEDS=[0.5,0.7,1,1.3,1.5,1.6,1.7,1.8,1.9,2,2.2,2.5,3,3.5,4,4.5,5];
 const SPEED_PRESETS=[0.5,1,1.5,1.7,2];
-function applySpeed(val){val=Number(val);if(!isFinite(val)||val<=0)val=1;val=Math.max(0.1,Math.min(5,val));const idx=SPEEDS.reduce((b,cur,i)=>Math.abs(cur-val)<Math.abs(SPEEDS[b]-val)?i:b,0);speed=Math.abs(SPEEDS[idx]-val)<0.001?SPEEDS[idx]:val;v.playbackRate=speed;spd.textContent=speed!==1?speed.toFixed(1)+'x':'';const vi=document.getElementById("volind");if(hudReady){vi.style.opacity=0;clearTimeout(volTimer);}spdind.textContent=speed.toFixed(1)+'x';if(hudReady)spdind.classList.add("show");clearTimeout(spdTimer);spdTimer=setTimeout(()=>spdind.classList.remove("show"),900);renderSpeedMenu();if(rememberSettings)LS.set('pvp-speed',speed);}
+function applySpeed(val){val=Number(val);if(!isFinite(val)||val<=0)val=1;val=Math.max(0.1,Math.min(5,val));const idx=SPEEDS.reduce((b,cur,i)=>Math.abs(cur-val)<Math.abs(SPEEDS[b]-val)?i:b,0);speed=Math.abs(SPEEDS[idx]-val)<0.001?SPEEDS[idx]:val;v.playbackRate=speed;spd.textContent=speed.toFixed(1)+'x';const vi=document.getElementById("volind");if(hudReady){vi.style.opacity=0;clearTimeout(volTimer);}spdind.textContent=speed.toFixed(1)+'x';if(hudReady)spdind.classList.add("show");clearTimeout(spdTimer);spdTimer=setTimeout(()=>spdind.classList.remove("show"),900);renderSpeedMenu();if(rememberSettings)LS.set('pvp-speed',speed);}
 function renderSpeedMenu(){
-  speedmenu.innerHTML='';
-  SPEED_PRESETS.forEach(s=>{
-    const btn=document.createElement('button');
-    btn.dataset.s=s;
-    btn.textContent=s.toFixed(1)+'x';
-    if(s===speed)btn.classList.add('active');
-    btn.onclick=()=>{applySpeed(s);};
-    speedmenu.appendChild(btn);
+  [speedmenu,spdPresets].forEach(box=>{
+    if(!box)return;
+    box.innerHTML='';
+    SPEED_PRESETS.forEach(s=>{
+      const btn=document.createElement('button');
+      btn.dataset.s=s;
+      btn.textContent=s.toFixed(1)+'x';
+      if(s===speed)btn.classList.add('active');
+      btn.onclick=()=>{applySpeed(s);};
+      box.appendChild(btn);
+    });
   });
-  if(speedSlider)speedSlider.value=Math.max(0.5,Math.min(4,speed));
-  if(speedSliderVal)speedSliderVal.textContent=speed.toFixed(1)+'x';
+  const shown=Math.max(0.5,Math.min(5,speed)).toFixed(1)+'x';
+  if(speedSlider)speedSlider.value=Math.max(0.5,Math.min(5,speed));
+  if(speedSliderVal)speedSliderVal.textContent=shown;
+  if(spdSlider)spdSlider.value=Math.max(0.5,Math.min(5,speed));
+  if(spdSliderVal)spdSliderVal.textContent=shown;
 }
+// Timeline speed chip: clicking it opens the "more options" dropdown
+// (same presets as the settings + the speed slider).
+spd.onclick=e=>{e.stopPropagation();const show=spdMenu.hidden;closeAllMenus();if(show)openSpdMenu();};
+spd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();const show=spdMenu.hidden;closeAllMenus();if(show)openSpdMenu();}};
+// Keep the dropdown open while picking a preset or dragging the slider.
+spdMenu.addEventListener('click',e=>e.stopPropagation());
+spdMenu.addEventListener('mousedown',e=>e.stopPropagation());
 let audioCtx=null,gainNode=null,sourceNode=null;
 function ensureAudio(){if(audioCtx)return;try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();sourceNode=audioCtx.createMediaElementSource(v);gainNode=audioCtx.createGain();sourceNode.connect(gainNode);gainNode.connect(audioCtx.destination);}catch(e){audioCtx=null;}}
 function applyVolume(val){val=Math.max(0,Math.min(2,val));ensureAudio();if(gainNode)gainNode.gain.value=val;try{v.volume=Math.min(1,val);}catch(e){}vol.value=val;const pct=(val/2*100);vol.style.background="linear-gradient(to top, rgb(116,192,252) "+pct+"%, rgba(128,128,128,0.35) "+pct+"%)";const ind=document.getElementById("volind");ind.textContent=Math.round(val*100)+"%";spdind.classList.remove("show");clearTimeout(spdTimer);if(hudReady){ind.style.opacity=1;clearTimeout(volTimer);volTimer=setTimeout(()=>ind.style.opacity=0,900);}if(val>0){if(isMuted){isMuted=false;document.getElementById("volbtn").innerHTML=VOLUME;}prevVol=val;}else if(val===0){document.getElementById("volbtn").innerHTML=MUTE;isMuted=true;}document.getElementById("volbtn").classList.toggle("active",isMuted);if(liveCaptionsEnabled&&val<=0.05&&Date.now()-lcVolWarnAt>3000){lcVolWarnAt=Date.now();showPlToast(LC_VOL_WARN);}if(val>0.05)clearVolWarn();if(rememberSettings)LS.set('pvp-volume',val);}
@@ -983,7 +1028,7 @@ tbTitle.ondblclick=e=>{e.stopPropagation();postMsg({type:"win-max"});};
 // Manual window edge resize (native borders are gone)
 let reEdge=null,reX=0,reY=0,reMoved=false,suppressNextClick=false;
 const EDGE_CUR={"left":"ew-resize","right":"ew-resize","top":"ns-resize","bottom":"ns-resize","top-left":"nwse-resize","bottom-right":"nwse-resize","top-right":"nesw-resize","bottom-left":"nesw-resize"};
-const MENU_SEL=".pl-menu,.cc-menu,.openmenu,.upd-popup,.upd-backdrop,#settingsmenu,.style-popup,.style-backdrop,#suboverlay,#titlebar,.resume-toast";
+const MENU_SEL=".pl-menu,.cc-menu,.openmenu,.upd-popup,.upd-backdrop,#settingsmenu,.style-popup,.style-backdrop,#suboverlay,#titlebar,.resume-toast,.spd-menu";
 function edgeAt(x,y){const W=innerWidth,H=innerHeight,T=6;let e=null;
  if(x<=T)e="left";else if(x>=W-T)e="right";
  if(y<=T)e=e?(e==="left"?"top-left":"top-right"):"top";
@@ -1010,7 +1055,9 @@ document.addEventListener("mouseup",()=>{
 document.addEventListener("click",e=>{if(suppressNextClick){suppressNextClick=false;e.stopPropagation();e.preventDefault();}},true);
 
 // ===== Floating menus =====
-function closeAllMenus(){openmenu.hidden=true;ccmenu.hidden=true;plmenu.hidden=true;const sm=document.getElementById('sort-menu');if(sm)sm.hidden=true;syncOpenBtn();}
+function closeAllMenus(){openmenu.hidden=true;ccmenu.hidden=true;plmenu.hidden=true;const sm=document.getElementById('sort-menu');if(sm)sm.hidden=true;closeSpdMenu();syncOpenBtn();}
+function closeSpdMenu(){if(!spdMenu)return;spdMenu.hidden=true;spd.classList.remove('active');spd.setAttribute('aria-expanded','false');}
+function openSpdMenu(){renderSpeedMenu();spdMenu.hidden=false;spd.classList.add('active');spd.setAttribute('aria-expanded','true');positionMenu(spdMenu,spd);clearTimeout(timer);}
 function syncOpenBtn(){document.getElementById("open").classList.toggle("active",!openmenu.hidden);}
 const donateModal=document.getElementById("donate-modal");
 function closeDonateModal(){donateModal.classList.remove("show");}
@@ -2079,7 +2126,7 @@ document.addEventListener("drop",e=>{
   }
   handleDropFiles(Array.from(dt.files||[]),false);
 });
-document.addEventListener("wheel",e=>{const t=e.target;if(t&&t.closest&&(t.closest("#settingsmenu")||t.closest("#plmenu")||t.closest(".style-popup")))return;e.preventDefault();applyVolume(Math.max(0,Math.min(2,+vol.value+(e.deltaY<0?0.05:-0.05))));showCtl();});
+document.addEventListener("wheel",e=>{const t=e.target;if(t&&t.closest&&(t.closest("#settingsmenu")||t.closest("#plmenu")||t.closest(".style-popup")||t.closest(".spd-menu")))return;e.preventDefault();applyVolume(Math.max(0,Math.min(2,+vol.value+(e.deltaY<0?0.05:-0.05))));showCtl();});
 // ===== New features: resume playback, remember settings/playlist, caption+subtitle popup =====
 function normKey(s){return String(s||'').replace(/\\/g,'/').toLowerCase();}
 function setVideoKey(k){currentVideoKey=normKey(k);resumePromptShown=false;}
@@ -2174,6 +2221,7 @@ if(resumeToast){
   resumeToast.addEventListener('mouseleave',()=>{if(resumeLeft<=0)hideResumePrompt();else startResumeTimer();});
 }
 if(speedSlider){speedSlider.oninput=()=>{applySpeed(parseFloat(speedSlider.value));};}
+if(spdSlider){spdSlider.oninput=()=>{applySpeed(parseFloat(spdSlider.value));};}
 // --- save the position while watching and when leaving ---
 v.addEventListener('pause',saveResume);
 window.addEventListener('beforeunload',saveResume);
@@ -2292,7 +2340,7 @@ document.getElementById('upd-later').onclick=()=>{closeUpdatePopup();};
 document.getElementById('upd-install').onclick=()=>{startInstall();};
 updBackdrop.onclick=()=>{closeUpdatePopup();};
 
-showCtl();applyVolume(restoreVolume());applySpeed(restoreSpeed());hudReady=true;renderSubtitleMenu();renderAudioMenu();syncAutoplay();syncSortBtn();renderTitlebar();updateCcActive();renderRecentFolders();postMsg({type:'live-captions-init'});setTimeout(checkUpdate,1200);
+showCtl();applyVolume(restoreVolume());applySpeed(restoreSpeed());syncTlHandle();hudReady=true;renderSubtitleMenu();renderAudioMenu();syncAutoplay();syncSortBtn();renderTitlebar();updateCcActive();renderRecentFolders();postMsg({type:'live-captions-init'});setTimeout(checkUpdate,1200);
 let rc=0;document.addEventListener("contextmenu",e=>{e.preventDefault();const n=Date.now();if(n-rc<400){if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage("fullscreen");setFs(!isFs);rc=0;}else{rc=n;setTimeout(()=>rc=0,400);}});
 const p=new URLSearchParams(location.search);if(p.get("src")){try{let s=p.get("src");if(/^[a-zA-Z]:[\\\\/]/.test(s))s="file:///"+s.replace(/\\\\/g,"/").replace(/ /g,"%20");v.src=s;v.play();setVideoName(p.get("src"));}catch(e){}}
 </script></body></html>"####;
