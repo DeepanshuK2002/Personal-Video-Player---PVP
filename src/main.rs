@@ -73,7 +73,6 @@ button svg, label svg{width:20px;height:20px;fill:#fff}
 .spd-est-row span{color:#8b949e}
 .spd-est-row b{color:rgb(116,192,252);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .spd-est-sub{margin-top:2px;text-align:right;color:rgba(116,192,252,.75);font-size:12px}
-.spd-est-len{margin-top:2px;text-align:right;color:#8b949e;font-size:11.5px;font-variant-numeric:tabular-nums}
 .pl-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.78);color:#fff;padding:14px 22px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .6s;pointer-events:none;z-index:30;white-space:nowrap}
 .pl-toast.show{opacity:1}
 .volind{position:fixed;top:44px;right:12px;background:rgba(0,0,0,.6);color:#fff;padding:8px 14px;border-radius:8px;font-size:22px;font-weight:600;opacity:0;transition:opacity .4s;pointer-events:none;z-index:20}
@@ -712,7 +711,6 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
     <div class="spd-est" id="spd-est" hidden>
       <div class="spd-est-row"><span>Ends in</span><b id="spd-est-end">--:--:--</b></div>
       <div class="spd-est-sub" id="spd-est-sub"></div>
-      <div class="spd-est-len" id="spd-est-len"></div>
     </div>
   </div>
 </div>
@@ -845,7 +843,6 @@ const spdSliderVal=document.getElementById("spd-slider-val");
 const spdEst=document.getElementById("spd-est");
 const spdEstEnd=document.getElementById("spd-est-end");
 const spdEstSub=document.getElementById("spd-est-sub");
-const spdEstLen=document.getElementById("spd-est-len");
 
 const resumeToast=document.getElementById("resume-toast");
 const subtitleMenu=document.getElementById("subtitle-menu");
@@ -994,8 +991,7 @@ function humanTime(sec){
   return s+' sec';
 }
 // Real-time finish estimate for the speed dropdown: the timestamp the video
-// ends at (prime colour), the plain-language wait under it (faded prime), and
-// the actual video length below that.
+// ends at (prime colour) with the plain-language wait under it (faded prime).
 function updateSpdEstimate(){
   if(!spdEst)return;
   const d=v.duration;
@@ -1006,7 +1002,6 @@ function updateSpdEstimate(){
   const left=Math.max(0,d-v.currentTime);
   spdEstEnd.textContent=fmt(left/speed);
   spdEstSub.textContent='in '+humanTime(left/speed)+' at '+speed.toFixed(1)+'x speed';
-  spdEstLen.textContent='Video length '+fmt(d);
 }
 v.addEventListener('loadedmetadata',()=>updateSpdEstimate());
 // A brand-new source (the next playlist video, a re-opened file) can come up

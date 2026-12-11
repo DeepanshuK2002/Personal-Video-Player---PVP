@@ -2,6 +2,25 @@
 
 All notable releases of PVP+. Newest first.
 
+## PVP+ v0.8.17
+
+### Changed
+
+- **Dropped the video length line** from the speed dropdown estimate. It now reads just two lines: `Ends in 01:36:00` (full prime colour) and `in 1 hr 36 min at 1.7x speed` (faded prime colour).
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.17-win-x64.zip` — both in one archive
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+- Live Captions requires Windows 11 22H2 or later.
+
+**Full changelog**: https://github.com/DeepanshuK2002/Personal-Video-Player---PVP/compare/v0.8.16...v0.8.17
+
 ## PVP+ v0.8.16
 
 ### Changed
