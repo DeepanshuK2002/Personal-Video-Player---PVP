@@ -2,6 +2,23 @@
 
 All notable releases of PVP+. Newest first.
 
+## PVP+ v0.8.19
+
+### Added
+
+- **`z` / `x` seek shortcuts** — press `z` to skip backward 10 seconds and `x` to skip forward 10 seconds, exactly like the `←` / `→` arrow keys (clamped to the video bounds).
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.19-win-x64.zip` — both in one archive
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+- Live Captions requires Windows 11 22H2 or later.
+
 ## PVP+ v0.8.18
 
 ### Fixed
