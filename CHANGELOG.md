@@ -2,6 +2,24 @@
 
 All notable releases of PVP+. Newest first.
 
+## PVP+ v0.8.23
+
+### Changed
+
+- **Timeline division controls refined** — the divide dropdown now behaves like the Position picker in Live Captions, and the parts number sits inline with it again.
+- **Parts field spinner is now dark and legible** — the number field uses a dark colour scheme, so the up/down arrows no longer sit on a white background.
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.23-win-x64.zip` — both in one archive
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+- Live Captions requires Windows 11 22H2 or later.
+
 ## PVP+ v0.8.22
 
 ### Changed

@@ -563,13 +563,11 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
 .tl-mark{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.85);border-radius:1px;pointer-events:none;z-index:2}
 /* Timeline settings */
 #timeline-settings .setting-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#ddd;padding:3px 0}
-#timeline-settings .setting-row label{flex-shrink:0;color:#ccc}
-#timeline-settings .setting-row input[type=number]{width:56px;padding:4px 6px;background:#111;border:1px solid #333;border-radius:3px;color:#fff;font-size:12px}
-#timeline-settings .setting-row input[type=number]:focus{outline:none;border-color:rgb(116,192,252)}
+#timeline-settings .setting-row label{min-width:100px;flex-shrink:0;font-size:12.5px;color:#ccc}
+#timeline-settings .setting-row select{flex:1;min-width:0;height:26px;box-sizing:border-box;background-color:#333;border:none;color:#fff;padding:4px 26px 4px 8px;border-radius:4px;font-size:12.5px;font-family:inherit;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;background-size:14px 14px;cursor:pointer}
+#timeline-settings .setting-row input[type=number]{flex:none;width:52px;height:26px;box-sizing:border-box;background:#333;border:none;color:#fff;padding:4px 2px 4px 6px;border-radius:4px;font-size:12.5px;font-family:inherit;text-align:center;color-scheme:dark}
+#timeline-settings .setting-row input[type=number]:focus{outline:none;box-shadow:0 0 0 1px rgb(116,192,252)}
 #timeline-settings .setting-row input[type=number]:disabled{opacity:.45;cursor:not-allowed}
-#timeline-settings .lc-model{cursor:pointer;transition:background .15s,border-color .15s,color .15s}
-#timeline-settings .lc-model:hover{background:#262626}
-#timeline-settings .lc-model.active:hover{background:rgba(116,192,252,.2)}
 #timeline-settings .tl-part-duration{font-size:11.5px;color:#8ab4d8;padding:3px 0 1px 2px}
 #timeline-settings .tl-part-duration[hidden]{display:none}
 
@@ -629,16 +627,11 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
           <h4>Timeline</h4>
           <div class="setting-row">
             <label>Divide timeline</label>
-            <button type="button" id="tl-divide-trigger" class="lc-lang-trigger" aria-expanded="false" aria-controls="tl-divide-dd">
-              <span class="lc-lang-name" id="tl-divide-name">Off</span>
-              <svg class="lc-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-          </div>
-          <div class="lc-lang-dd" id="tl-divide-dd" hidden>
-            <div class="lc-models" id="tl-divide-options"></div>
-          </div>
-          <div class="setting-row">
-            <label>Parts</label>
+            <select id="tl-divide-mode">
+              <option value="off" selected>Off</option>
+              <option value="half">Half</option>
+              <option value="parts">Equal parts</option>
+            </select>
             <input type="number" id="tl-divide-parts" min="2" max="24" step="1" value="3" aria-label="Number of parts" disabled>
           </div>
           <div class="tl-part-duration" id="tl-part-duration" hidden></div>
@@ -985,11 +978,7 @@ window.addEventListener('mouseup',()=>{if(tlDragging){tlDragging=false;tl.classL
 // --- Divide timeline: draw equal-part markers on the seek bar ---
 let tlDivideMode=LS.get('pvp-tl-divide-mode','off');
 let tlDivideParts=Math.max(2,Math.min(24,parseInt(LS.get('pvp-tl-divide-parts','3'),10)||3));
-const TL_DIVIDE_MODES=[{v:'off',label:'Off'},{v:'half',label:'Half'},{v:'parts',label:'Equal parts'}];
-const tlDivideTrigger=document.getElementById('tl-divide-trigger');
-const tlDivideDd=document.getElementById('tl-divide-dd');
-const tlDivideOptions=document.getElementById('tl-divide-options');
-const tlDivideName=document.getElementById('tl-divide-name');
+const tlDivideModeEl=document.getElementById('tl-divide-mode');
 const tlDividePartsEl=document.getElementById('tl-divide-parts');
 const tlPartDurationEl=document.getElementById('tl-part-duration');
 function tlPartCount(){return tlDivideMode==='half'?2:(tlDivideMode==='parts'?tlDivideParts:0);}
@@ -1025,31 +1014,15 @@ function renderTlMarks(){
   }
   updateTlPartLen();
 }
-function renderTlDivideOptions(){
-  if(!tlDivideOptions)return;
-  tlDivideOptions.innerHTML='';
-  TL_DIVIDE_MODES.forEach(o=>{
-    const row=document.createElement('div');
-    row.className='lc-model'+(tlDivideMode===o.v?' active':'');
-    row.innerHTML='<span class="lc-model-name">'+o.label+'</span>';
-    row.onclick=()=>{tlDivideMode=o.v;LS.set('pvp-tl-divide-mode',tlDivideMode);syncTlDivideUI();setTlDivideDd(false);};
-    tlDivideOptions.appendChild(row);
-  });
-}
-function setTlDivideDd(open){
-  if(!tlDivideDd||!tlDivideTrigger)return;
-  tlDivideDd.hidden=!open;
-  tlDivideTrigger.setAttribute('aria-expanded',open?'true':'false');
-}
 function syncTlDivideUI(){
-  renderTlDivideOptions();
-  if(tlDivideName)tlDivideName.textContent=(TL_DIVIDE_MODES.find(o=>o.v===tlDivideMode)||TL_DIVIDE_MODES[0]).label;
-  if(tlDividePartsEl)tlDividePartsEl.disabled=tlDivideMode!=='parts';
+  if(tlDivideModeEl)tlDivideModeEl.value=tlDivideMode;
+  if(tlDividePartsEl){tlDividePartsEl.value=tlDivideParts;tlDividePartsEl.disabled=tlDivideMode!=='parts';}
   renderTlMarks();
 }
-if(tlDivideTrigger)tlDivideTrigger.addEventListener('click',e=>{e.stopPropagation();setTlDivideDd(tlDivideDd.hidden);});
-document.addEventListener('click',e=>{
-  if(tlDivideDd&&!tlDivideDd.hidden&&!tlDivideDd.contains(e.target)&&!tlDivideTrigger.contains(e.target))setTlDivideDd(false);
+if(tlDivideModeEl)tlDivideModeEl.addEventListener('change',e=>{
+  tlDivideMode=e.target.value;
+  LS.set('pvp-tl-divide-mode',tlDivideMode);
+  syncTlDivideUI();
 });
 if(tlDividePartsEl){
   tlDividePartsEl.addEventListener('input',e=>{
@@ -1938,7 +1911,7 @@ if(stRememberEl){stRememberEl.onchange=()=>{
   if(on){saveCurStyle();}
   else{try{localStorage.removeItem(styleTarget==='cap'?'pvp-lcstyle':'pvp-substyle');}catch(e){}}
 };}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){setLcLangDd(false);setTlDivideDd(false);if(resumeToast&&resumeToast.classList.contains('show'))closeResumePrompt();if(styleOpen){closeStylePopup();}else{closeUpdatePopup();closeAllMenus();closeDonateModal();closeAboutModal();}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){setLcLangDd(false);if(resumeToast&&resumeToast.classList.contains('show'))closeResumePrompt();if(styleOpen){closeStylePopup();}else{closeUpdatePopup();closeAllMenus();closeDonateModal();closeAboutModal();}}});
 applySubStyle();
 applyLcStyle();
 
