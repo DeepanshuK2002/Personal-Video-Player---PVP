@@ -2,12 +2,23 @@
 
 All notable releases of PVP+. Newest first.
 
-## Unreleased
+## PVP+ v0.8.20
 
 ### Added
 
 - **Divide timeline** — split the seek bar into equal parts and see a marker at every division. Choose `Half` or `Equal parts` with any number of parts (2–24) from the new Timeline section in settings. Your choice is remembered.
 - **Max Lines is now remembered** — the Live Captions max-lines setting is saved and restored on every launch.
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.20-win-x64.zip` — both in one archive
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+- Live Captions requires Windows 11 22H2 or later.
 
 ## PVP+ v0.8.19
 
