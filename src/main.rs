@@ -559,6 +559,15 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
 #tl:hover #tl-handle,#tl.dragging #tl-handle{transform:translate(-50%,-50%) scale(1)}
 #tl-cursor{position:absolute;top:-5px;bottom:-5px;width:2px;background:rgba(255,255,255,.8);border-radius:2px;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .1s;box-shadow:0 0 5px rgba(0,0,0,.65);z-index:4}
 #tl:hover #tl-cursor,#tl.dragging #tl-cursor{opacity:1}
+/* Divide-timeline markers */
+.tl-mark{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:rgba(255,255,255,.75);border-radius:1px;pointer-events:none;z-index:2;box-shadow:0 0 4px rgba(0,0,0,.5)}
+/* Timeline settings */
+#timeline-settings .setting-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#ddd;padding:3px 0}
+#timeline-settings .setting-row label{flex-shrink:0;color:#ccc}
+#timeline-settings .setting-row select{flex:1;min-width:0;padding:4px 8px;background:#111;border:1px solid #333;border-radius:3px;color:#fff;font-size:12px;cursor:pointer}
+#timeline-settings .setting-row input[type=number]{width:56px;padding:4px 6px;background:#111;border:1px solid #333;border-radius:3px;color:#fff;font-size:12px}
+#timeline-settings .setting-row select:focus,#timeline-settings .setting-row input[type=number]:focus{outline:none;border-color:rgb(116,192,252)}
+#timeline-settings .setting-row input[type=number]:disabled{opacity:.45;cursor:not-allowed}
 
 </style></head><body>
 <div id="titlebar">
@@ -611,6 +620,18 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
             <button id="eye-comfort-toggle" class="lc-toggle-btn" aria-pressed="false">OFF</button>
           </div>
           <div class="setting-row"><label>Show top bar at screen top</label><button id="fs-topbar-toggle" class="lc-toggle-btn" aria-pressed="true">ON</button></div>
+        </div>
+        <div class="settings-section" id="timeline-settings">
+          <h4>Timeline</h4>
+          <div class="setting-row">
+            <label>Divide timeline</label>
+            <select id="tl-divide-mode">
+              <option value="off" selected>Off</option>
+              <option value="half">Half</option>
+              <option value="parts">Equal parts</option>
+            </select>
+            <input type="number" id="tl-divide-parts" min="2" max="24" step="1" value="3" aria-label="Number of parts" disabled>
+          </div>
         </div>
         <div class="settings-section">
           <h4 class="section-head"><span>Subtitles</span><button class="palette-btn" id="pal-sub-set" title="Subtitle style"><svg viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/></svg></button></h4>
@@ -878,7 +899,7 @@ function clearVolWarn(){if(tbErr!==LC_VOL_WARN)return;const el=document.getEleme
 let currentSubtitleTrack=null,currentAudioTrack=null,subtitleOffset=0,externalSubtitles=[],externalAudioTracks=[];
 // Live Captions config
 let liveCaptionsPosition='bottom';
-let liveCaptionsMaxLines=3;
+let liveCaptionsMaxLines=Math.max(1,Math.min(5,parseInt(LS.get('pvp-lc-max-lines','3'),10)||3));
 let liveCaptionsLanguage='en-US';
 let liveCaptionsEnabled=false;
 let lcAvailable=true, lcUnavailableReason='', lcState='closed', lcRestarting=false;
@@ -951,6 +972,45 @@ function tlSeekTo(clientX){
 tl.addEventListener('mousedown',e=>{if(!v.duration)return;tlDragging=true;tl.classList.add('dragging');tlSeekTo(e.clientX);e.preventDefault();});
 window.addEventListener('mousemove',e=>{if(tlDragging)tlSeekTo(e.clientX);});
 window.addEventListener('mouseup',()=>{if(tlDragging){tlDragging=false;tl.classList.remove('dragging');}});
+// --- Divide timeline: draw equal-part markers on the seek bar ---
+let tlDivideMode=LS.get('pvp-tl-divide-mode','off');
+let tlDivideParts=Math.max(2,Math.min(24,parseInt(LS.get('pvp-tl-divide-parts','3'),10)||3));
+const tlDivideModeEl=document.getElementById('tl-divide-mode');
+const tlDividePartsEl=document.getElementById('tl-divide-parts');
+function renderTlMarks(){
+  tl.querySelectorAll('.tl-mark').forEach(m=>m.remove());
+  if(tlDivideMode==='off')return;
+  const d=v.duration;
+  if(!isFinite(d)||d<=0)return;
+  const n=tlDivideMode==='half'?2:tlDivideParts;
+  for(let i=1;i<n;i++){
+    const m=document.createElement('div');
+    m.className='tl-mark';
+    m.style.left=(i/n*100)+'%';
+    tl.appendChild(m);
+  }
+}
+function syncTlDivideUI(){
+  if(tlDivideModeEl)tlDivideModeEl.value=tlDivideMode;
+  if(tlDividePartsEl){tlDividePartsEl.value=tlDivideParts;tlDividePartsEl.disabled=tlDivideMode!=='parts';}
+  renderTlMarks();
+}
+if(tlDivideModeEl)tlDivideModeEl.addEventListener('change',e=>{
+  tlDivideMode=e.target.value;
+  LS.set('pvp-tl-divide-mode',tlDivideMode);
+  syncTlDivideUI();
+});
+if(tlDividePartsEl){
+  tlDividePartsEl.addEventListener('input',e=>{
+    const n=parseInt(e.target.value,10);
+    if(isFinite(n)){tlDivideParts=Math.max(2,Math.min(24,n));LS.set('pvp-tl-divide-parts',tlDivideParts);renderTlMarks();}
+  });
+  tlDividePartsEl.addEventListener('change',e=>{e.target.value=tlDivideParts;});
+}
+v.addEventListener('loadedmetadata',renderTlMarks);
+v.addEventListener('durationchange',renderTlMarks);
+v.addEventListener('emptied',renderTlMarks);
+syncTlDivideUI();
 end.onclick=()=>{showRemaining=!showRemaining;if(v.duration)upd();}
 const SPEEDS=[0.5,0.7,1,1.3,1.5,1.6,1.7,1.8,1.9,2,2.2,2.5,3,3.5,4,4.5,5];
 const SPEED_PRESETS=[0.5,1,1.5,1.6,1.7,1.8,1.9,2];
@@ -1594,6 +1654,7 @@ function setMaxLines(n, from){
   if(!isFinite(n)||n<1)n=1;
   if(n>5)n=5;
   liveCaptionsMaxLines=n;
+  LS.set('pvp-lc-max-lines',n);
   const r=document.getElementById('live-captions-max-lines');
   const num=document.getElementById('live-captions-max-lines-num');
   if(from!=='range'&&r)r.value=n;
@@ -1607,6 +1668,8 @@ document.getElementById('live-captions-max-lines-num')?.addEventListener('input'
 document.getElementById('live-captions-max-lines-num')?.addEventListener('change', e=>{
   e.target.value=liveCaptionsMaxLines;
 });
+// Restore the saved value on launch and sync slider + number box.
+setMaxLines(liveCaptionsMaxLines);
 
 document.getElementById('live-captions-toggle')?.addEventListener('click',()=>toggleLiveCaptions());
 (function(){

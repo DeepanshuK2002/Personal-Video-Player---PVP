@@ -86,6 +86,7 @@ Toggle it any time with `C`, from the CC menu, or Settings → Live Captions.
 - Playback speed `0.5x` → `5x` — slider, `[` / `]` stepping, and quick presets (0.5 / 1 / 1.5 / 1.7 / 2)
 - Volume boost up to `200%`
 - Click-to-seek progress bar with a draggable circular seek handle and current / total time
+- Divide timeline into equal parts (Half or a chosen number) with markers on the seek bar
 - Timeline hover preview (thumbnail + timestamp) that stays above captions
 - Resume play — videos start from the beginning with a 20-second “Continue watching?” toast
 - Native fullscreen, auto-hiding controls, top bar slides in when the cursor reaches the top edge
@@ -101,7 +102,7 @@ Toggle it any time with `C`, from the CC menu, or Settings → Live Captions.
 - Subtitle & live-caption style editors with optional “remember this style”
 - CC menu: live-caption + subtitle rows, ON/OFF state, palette shortcut to styles
 - Recent playlists (last 5 folders) in the Open menu; the top bar appears once you pick one
-- Remembered settings: speed, volume, playlist, styles, brightness
+- Remembered settings: speed, volume, playlist, styles, brightness, caption max lines, timeline division
 - File association — open videos from Explorer or the command line
 - stdin support: `cat video.mp4 | pvp`
 - Donate button, update check, volume & speed indicators

@@ -2,6 +2,13 @@
 
 All notable releases of PVP+. Newest first.
 
+## Unreleased
+
+### Added
+
+- **Divide timeline** — split the seek bar into equal parts and see a marker at every division. Choose `Half` or `Equal parts` with any number of parts (2–24) from the new Timeline section in settings. Your choice is remembered.
+- **Max Lines is now remembered** — the Live Captions max-lines setting is saved and restored on every launch.
+
 ## PVP+ v0.8.19
 
 ### Added
