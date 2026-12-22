@@ -2,6 +2,24 @@
 
 All notable releases of PVP+. Newest first.
 
+## PVP+ v0.8.22
+
+### Changed
+
+- **Timeline division dropdown redesigned** to match the app's visual style (same look as the Live Captions language picker).
+- **Part length preview** — the Timeline section now shows how long one part is for the current video. A 2 hr video split into 4 parts shows `Each part: 30 min`; it updates as you change the mode or number of parts.
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.22-win-x64.zip` — both in one archive
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+- Live Captions requires Windows 11 22H2 or later.
+
 ## PVP+ v0.8.21
 
 ### Fixed

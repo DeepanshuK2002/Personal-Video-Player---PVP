@@ -564,10 +564,14 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
 /* Timeline settings */
 #timeline-settings .setting-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#ddd;padding:3px 0}
 #timeline-settings .setting-row label{flex-shrink:0;color:#ccc}
-#timeline-settings .setting-row select{flex:1;min-width:0;padding:4px 8px;background:#111;border:1px solid #333;border-radius:3px;color:#fff;font-size:12px;cursor:pointer}
 #timeline-settings .setting-row input[type=number]{width:56px;padding:4px 6px;background:#111;border:1px solid #333;border-radius:3px;color:#fff;font-size:12px}
-#timeline-settings .setting-row select:focus,#timeline-settings .setting-row input[type=number]:focus{outline:none;border-color:rgb(116,192,252)}
+#timeline-settings .setting-row input[type=number]:focus{outline:none;border-color:rgb(116,192,252)}
 #timeline-settings .setting-row input[type=number]:disabled{opacity:.45;cursor:not-allowed}
+#timeline-settings .lc-model{cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+#timeline-settings .lc-model:hover{background:#262626}
+#timeline-settings .lc-model.active:hover{background:rgba(116,192,252,.2)}
+#timeline-settings .tl-part-duration{font-size:11.5px;color:#8ab4d8;padding:3px 0 1px 2px}
+#timeline-settings .tl-part-duration[hidden]{display:none}
 
 </style></head><body>
 <div id="titlebar">
@@ -625,13 +629,19 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
           <h4>Timeline</h4>
           <div class="setting-row">
             <label>Divide timeline</label>
-            <select id="tl-divide-mode">
-              <option value="off" selected>Off</option>
-              <option value="half">Half</option>
-              <option value="parts">Equal parts</option>
-            </select>
+            <button type="button" id="tl-divide-trigger" class="lc-lang-trigger" aria-expanded="false" aria-controls="tl-divide-dd">
+              <span class="lc-lang-name" id="tl-divide-name">Off</span>
+              <svg class="lc-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="lc-lang-dd" id="tl-divide-dd" hidden>
+            <div class="lc-models" id="tl-divide-options"></div>
+          </div>
+          <div class="setting-row">
+            <label>Parts</label>
             <input type="number" id="tl-divide-parts" min="2" max="24" step="1" value="3" aria-label="Number of parts" disabled>
           </div>
+          <div class="tl-part-duration" id="tl-part-duration" hidden></div>
         </div>
         <div class="settings-section">
           <h4 class="section-head"><span>Subtitles</span><button class="palette-btn" id="pal-sub-set" title="Subtitle style"><svg viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/></svg></button></h4>
@@ -975,30 +985,71 @@ window.addEventListener('mouseup',()=>{if(tlDragging){tlDragging=false;tl.classL
 // --- Divide timeline: draw equal-part markers on the seek bar ---
 let tlDivideMode=LS.get('pvp-tl-divide-mode','off');
 let tlDivideParts=Math.max(2,Math.min(24,parseInt(LS.get('pvp-tl-divide-parts','3'),10)||3));
-const tlDivideModeEl=document.getElementById('tl-divide-mode');
+const TL_DIVIDE_MODES=[{v:'off',label:'Off'},{v:'half',label:'Half'},{v:'parts',label:'Equal parts'}];
+const tlDivideTrigger=document.getElementById('tl-divide-trigger');
+const tlDivideDd=document.getElementById('tl-divide-dd');
+const tlDivideOptions=document.getElementById('tl-divide-options');
+const tlDivideName=document.getElementById('tl-divide-name');
 const tlDividePartsEl=document.getElementById('tl-divide-parts');
+const tlPartDurationEl=document.getElementById('tl-part-duration');
+function tlPartCount(){return tlDivideMode==='half'?2:(tlDivideMode==='parts'?tlDivideParts:0);}
+function fmtPartLen(sec){
+  sec=Math.round(sec);
+  if(sec<60)return sec+' sec';
+  const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+  let out='';
+  if(h)out+=h+' hr';
+  if(m||h)out+=(out?' ':'')+m+' min';
+  if(!h&&s)out+=(out?' ':'')+s+' sec';
+  return out;
+}
+function updateTlPartLen(){
+  if(!tlPartDurationEl)return;
+  const n=tlPartCount();
+  if(!n){tlPartDurationEl.hidden=true;return;}
+  tlPartDurationEl.hidden=false;
+  const d=v.duration;
+  tlPartDurationEl.textContent='Each part: '+(isFinite(d)&&d>0?fmtPartLen(d/n):'--');
+}
 function renderTlMarks(){
   tl.querySelectorAll('.tl-mark').forEach(m=>m.remove());
-  if(tlDivideMode==='off')return;
+  const n=tlPartCount();
   const d=v.duration;
-  if(!isFinite(d)||d<=0)return;
-  const n=tlDivideMode==='half'?2:tlDivideParts;
-  for(let i=1;i<n;i++){
-    const m=document.createElement('div');
-    m.className='tl-mark';
-    m.style.left=(i/n*100)+'%';
-    tl.appendChild(m);
+  if(n&&isFinite(d)&&d>0){
+    for(let i=1;i<n;i++){
+      const m=document.createElement('div');
+      m.className='tl-mark';
+      m.style.left=(i/n*100)+'%';
+      tl.appendChild(m);
+    }
   }
+  updateTlPartLen();
+}
+function renderTlDivideOptions(){
+  if(!tlDivideOptions)return;
+  tlDivideOptions.innerHTML='';
+  TL_DIVIDE_MODES.forEach(o=>{
+    const row=document.createElement('div');
+    row.className='lc-model'+(tlDivideMode===o.v?' active':'');
+    row.innerHTML='<span class="lc-model-name">'+o.label+'</span>';
+    row.onclick=()=>{tlDivideMode=o.v;LS.set('pvp-tl-divide-mode',tlDivideMode);syncTlDivideUI();setTlDivideDd(false);};
+    tlDivideOptions.appendChild(row);
+  });
+}
+function setTlDivideDd(open){
+  if(!tlDivideDd||!tlDivideTrigger)return;
+  tlDivideDd.hidden=!open;
+  tlDivideTrigger.setAttribute('aria-expanded',open?'true':'false');
 }
 function syncTlDivideUI(){
-  if(tlDivideModeEl)tlDivideModeEl.value=tlDivideMode;
-  if(tlDividePartsEl){tlDividePartsEl.value=tlDivideParts;tlDividePartsEl.disabled=tlDivideMode!=='parts';}
+  renderTlDivideOptions();
+  if(tlDivideName)tlDivideName.textContent=(TL_DIVIDE_MODES.find(o=>o.v===tlDivideMode)||TL_DIVIDE_MODES[0]).label;
+  if(tlDividePartsEl)tlDividePartsEl.disabled=tlDivideMode!=='parts';
   renderTlMarks();
 }
-if(tlDivideModeEl)tlDivideModeEl.addEventListener('change',e=>{
-  tlDivideMode=e.target.value;
-  LS.set('pvp-tl-divide-mode',tlDivideMode);
-  syncTlDivideUI();
+if(tlDivideTrigger)tlDivideTrigger.addEventListener('click',e=>{e.stopPropagation();setTlDivideDd(tlDivideDd.hidden);});
+document.addEventListener('click',e=>{
+  if(tlDivideDd&&!tlDivideDd.hidden&&!tlDivideDd.contains(e.target)&&!tlDivideTrigger.contains(e.target))setTlDivideDd(false);
 });
 if(tlDividePartsEl){
   tlDividePartsEl.addEventListener('input',e=>{
@@ -1887,7 +1938,7 @@ if(stRememberEl){stRememberEl.onchange=()=>{
   if(on){saveCurStyle();}
   else{try{localStorage.removeItem(styleTarget==='cap'?'pvp-lcstyle':'pvp-substyle');}catch(e){}}
 };}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){setLcLangDd(false);if(resumeToast&&resumeToast.classList.contains('show'))closeResumePrompt();if(styleOpen){closeStylePopup();}else{closeUpdatePopup();closeAllMenus();closeDonateModal();closeAboutModal();}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){setLcLangDd(false);setTlDivideDd(false);if(resumeToast&&resumeToast.classList.contains('show'))closeResumePrompt();if(styleOpen){closeStylePopup();}else{closeUpdatePopup();closeAllMenus();closeDonateModal();closeAboutModal();}}});
 applySubStyle();
 applyLcStyle();
 
