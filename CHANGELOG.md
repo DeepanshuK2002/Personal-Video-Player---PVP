@@ -2,6 +2,23 @@
 
 All notable releases of PVP+. Newest first.
 
+## PVP+ v0.8.21
+
+### Fixed
+
+- **Timeline division markers now stay inside the seek bar** — they no longer stick out above or below the progress bar.
+
+### Downloads
+
+- `personal-video-player.exe` — one portable file, run it anywhere
+- `PVP-Setup.exe` — optional installer
+- `PVP-plus-v0.8.21-win-x64.zip` — both in one archive
+
+### Notes
+
+- Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11; a one-time runtime installer link appears on older/stripped systems).
+- Live Captions requires Windows 11 22H2 or later.
+
 ## PVP+ v0.8.20
 
 ### Added
