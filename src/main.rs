@@ -560,7 +560,7 @@ button.donate-icon svg{width:15px;height:15px;fill:currentColor}
 #tl-cursor{position:absolute;top:-5px;bottom:-5px;width:2px;background:rgba(255,255,255,.8);border-radius:2px;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .1s;box-shadow:0 0 5px rgba(0,0,0,.65);z-index:4}
 #tl:hover #tl-cursor,#tl.dragging #tl-cursor{opacity:1}
 /* Divide-timeline markers */
-.tl-mark{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:rgba(255,255,255,.75);border-radius:1px;pointer-events:none;z-index:2;box-shadow:0 0 4px rgba(0,0,0,.5)}
+.tl-mark{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.85);border-radius:1px;pointer-events:none;z-index:2}
 /* Timeline settings */
 #timeline-settings .setting-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#ddd;padding:3px 0}
 #timeline-settings .setting-row label{flex-shrink:0;color:#ccc}
