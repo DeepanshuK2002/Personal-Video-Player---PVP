@@ -16,7 +16,7 @@ no telemetry, no account, no ads — just press play.
 [![Windows](https://img.shields.io/badge/windows-10%20%2F%2011-0078d4?style=for-the-badge&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 [![License](https://img.shields.io/badge/license-MIT-74c0fc?style=for-the-badge)](LICENSE)
 
-**[Download v0.8.23](https://github.com/DeepanshuK2002/Personal-Video-Player---PVP/releases/latest)** · **[Website](https://deepanshuk2002.github.io/Personal-Video-Player---PVP/)** · **[Live Captions Guide](docs/live-captions.md)** · **[Screenshots](#screenshots)**
+**[Download v0.8.24](https://github.com/DeepanshuK2002/Personal-Video-Player---PVP/releases/latest)** · **[Website](https://deepanshuk2002.github.io/Personal-Video-Player---PVP/)** · **[Live Captions Guide](docs/live-captions.md)** · **[Screenshots](#screenshots)**
 
 </div>
 
@@ -136,7 +136,7 @@ Toggle it any time with `C`, from the CC menu, or Settings → Live Captions.
 
 1. Download **`personal-video-player.exe`** (4.0 MB) from
    **[Releases](https://github.com/DeepanshuK2002/Personal-Video-Player---PVP/releases/latest)** —
-   or grab `PVP-plus-v0.8.23-win-x64.zip`, which bundles the exe with this README and the licence.
+   or grab `PVP-plus-v0.8.24-win-x64.zip`, which bundles the exe with this README and the licence.
 2. Double-click it. That's the install.
 3. Drop a video onto the window, press `C` for live captions.
 
@@ -190,7 +190,8 @@ cargo build --release --bin installer
 | `F` | Fullscreen | `[` / `]` | Slower / faster (0.5×–5×) |
 | `←` / `→` / `z` / `x` | Seek −10s / +10s | `M` | Mute |
 | `↑` / `↓` | Volume up / down | Scroll wheel | Volume |
-| Click video | Play / Pause | Right-click ×2 | Fullscreen |
+| `D` / `S` | Volume +2% / −2% | Click video | Play / Pause |
+| Right-click ×2 | Fullscreen | | |
 
 ---
 
